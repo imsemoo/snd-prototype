@@ -233,21 +233,25 @@
       document.getElementById('main')?.focus({ preventScroll: true });
     });
   }
-  // Leaving for another page: a sun line runs along the top, the dot of «ن»
-  // at its head, from the click until the next page paints. Listens on window
-  // in the bubble phase, so the player, the photo viewer and the menu, which
-  // keep their clicks, have already said so through defaultPrevented.
-  const navLine = document.createElement('div');
-  navLine.className = 'nav-loader';
-  navLine.setAttribute('aria-hidden', 'true');
-  navLine.innerHTML = '<span></span>';
-  document.body.append(navLine);
-  let navTimer;
-  const startNav = () => {
-    navLine.classList.add('is-running');
-    clearTimeout(navTimer);
+
+  // Moving between pages: the identity's loader, the five bars rising in turn
+  // and then the sun. Tied to the real move, not a timer: leaving, it shows
+  // only once the next page takes longer than 300ms; arriving, the new page
+  // opens under the finished mark and lets it go as soon as it is ready.
+  // Listens on window in the bubble phase, so the player, the photo viewer and
+  // the menu, which keep their clicks, have already said so (defaultPrevented).
+  const root = document.documentElement;
+  const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let leftAt = 0;
+  let leaveTimer;
+  const stopLeaving = () => { clearTimeout(leaveTimer); leftAt = 0; root.classList.remove('is-leaving'); };
+  const leave = () => {
+    if (calmMotion.matches) return;
+    root.classList.add('is-leaving');
+    leftAt = performance.now();
+    clearTimeout(leaveTimer);
     // A move the reader stopped (Esc, the stop button) fires nothing; let go.
-    navTimer = setTimeout(() => navLine.classList.remove('is-running'), 12000);
+    leaveTimer = setTimeout(stopLeaving, 12000);
   };
   const leavesPage = (link) => {
     if (link.target && link.target !== '_self') return false;
@@ -260,12 +264,27 @@
   addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest?.('a[href]');
-    if (link && leavesPage(link)) startNav();
+    if (link && leavesPage(link)) leave();
   });
   addEventListener('submit', (event) => {
     const form = event.target;
-    if (!event.defaultPrevented && (form.getAttribute('method') || 'get').toLowerCase() === 'get' && !form.target) startNav();
+    if (!event.defaultPrevented && (form.getAttribute('method') || 'get').toLowerCase() === 'get' && !form.target) leave();
   });
-  // A page restored from the back/forward cache comes back with its line on.
-  addEventListener('pageshow', () => { clearTimeout(navTimer); navLine.classList.remove('is-running'); });
+  // The next page opens under the finished mark only if this one showed it.
+  addEventListener('pagehide', () => {
+    if (leftAt && performance.now() - leftAt >= 300) {
+      try { sessionStorage.setItem('snd:nav', '1'); } catch { /* storage off */ }
+    }
+  });
+  // A page restored from the back/forward cache comes back mid-move.
+  addEventListener('pageshow', (event) => {
+    if (event.persisted) { stopLeaving(); root.classList.remove('is-arriving', 'is-arrived'); }
+  });
+  if (root.classList.contains('is-arriving')) {
+    const fontsReady = document.fonts ? Promise.race([document.fonts.ready, new Promise((done) => setTimeout(done, 600))]) : Promise.resolve();
+    fontsReady.then(() => requestAnimationFrame(() => {
+      root.classList.replace('is-arriving', 'is-arrived');
+      setTimeout(() => root.classList.remove('is-arrived'), 400);
+    }));
+  }
 })();

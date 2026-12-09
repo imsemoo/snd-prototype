@@ -578,11 +578,29 @@ body:has(.follow) .site-footer { clip-path: none; }
 .picture--zoom { cursor: zoom-in; }
 .lens__grid a { cursor: zoom-in; }
 
-/* Moving between pages: the sun line and the dot of «ن» at its head (site.js). */
-.nav-loader { position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 70; height: 9px; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; }
-.nav-loader span { position: absolute; inset-block-start: 0; inset-inline: 0; height: 3px; background: var(--snd-sun); transform: translateX(100%); }
-.nav-loader span::after { content: ""; position: absolute; inset-block-start: -1px; left: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--snd-sun); box-shadow: 0 0 0 2px var(--ink-900); }
-.nav-loader.is-running { opacity: 1; visibility: visible; }
-.nav-loader.is-running span { animation: nav-run 9s cubic-bezier(.08, .7, .15, 1) forwards; }
-@keyframes nav-run { 0% { transform: translateX(100%); } 8% { transform: translateX(62%); } 100% { transform: translateX(6%); } }
-@media (prefers-reduced-motion: reduce) { .nav-loader.is-running span { animation: none; transform: translateX(40%); } }
+/* The page loader (identity «اتجاه الحركة»): the five bars rise in turn, then the
+   sun, the yellow line under them is the progress. site.js sets the classes. */
+.page-loader { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: var(--ink-800); opacity: 0; visibility: hidden; pointer-events: none; }
+.page-loader__mark { width: clamp(150px, 34vw, 230px); height: auto; overflow: visible; }
+.page-loader .bar { fill: #fff; transform-box: fill-box; transform-origin: 0% 100%; }
+.page-loader .lnk { fill: var(--snd-sky); }
+.page-loader .sun { fill: var(--snd-sun); transform-box: fill-box; transform-origin: center; }
+.page-loader__progress { position: absolute; inset-inline: 0; inset-block-end: 0; height: 3px; background: var(--snd-sun); transform-origin: right; transform: scaleX(0); }
+/* Leaving: nothing for 300ms, then the mark builds while the line runs. */
+.is-leaving .page-loader { pointer-events: auto; animation: loader-show 160ms linear 300ms both; }
+.is-leaving .page-loader .bar { animation: loader-bar 240ms var(--ease) both; animation-delay: calc(300ms + var(--i) * 60ms); }
+.is-leaving .page-loader .sun { animation: loader-sun 380ms var(--ease) 680ms both; }
+.is-leaving .page-loader .lnk { animation: loader-fade 240ms linear 800ms both; }
+.is-leaving .page-loader__progress { animation: loader-progress 9s 300ms both; }
+/* Arriving: the finished mark from the first paint, gone once the page is ready. */
+.is-arriving .page-loader { opacity: 1; visibility: visible; animation: loader-failsafe 0s linear 3s forwards; }
+.is-arriving .page-loader__progress { transform: scaleX(.9); }
+.is-arrived .page-loader { opacity: 0; visibility: hidden; transition: opacity 240ms var(--ease), visibility 0s linear 240ms; }
+.is-arrived .page-loader__progress { transform: scaleX(1); transition: transform 160ms linear; }
+@keyframes loader-show { from { opacity: 0; visibility: visible; } to { opacity: 1; visibility: visible; } }
+@keyframes loader-bar { from { clip-path: inset(100% 0 0 0); transform: translate(-14px, 14px); } to { clip-path: inset(0); transform: none; } }
+@keyframes loader-sun { from { transform: translateY(28px) scale(.4); opacity: 0; } 60% { opacity: 1; } to { transform: none; } }
+@keyframes loader-fade { from { opacity: 0; } }
+@keyframes loader-progress { 0% { transform: scaleX(0); animation-timing-function: linear; } 10% { transform: scaleX(.9); animation-timing-function: ease-out; } 100% { transform: scaleX(.97); } }
+@keyframes loader-failsafe { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .page-loader { display: none; } }
