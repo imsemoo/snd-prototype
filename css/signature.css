@@ -198,7 +198,7 @@ html:not(.js) .slip__nav { display: none; }
 .screen__bar img { position: absolute; left: 0; bottom: 0; width: calc(100% + var(--lean)); max-width: none; height: 100%; object-fit: cover; transform: skewX(44deg); transform-origin: bottom left; opacity: .5; filter: saturate(.4); transition: opacity var(--t-calm) var(--ease), filter var(--t-calm) var(--ease); }
 .screen__tick { justify-self: end; width: 38%; height: 5px; background: var(--snd-sky); transform: skewX(-44deg); transition: background var(--t-fast) var(--ease), width var(--t-calm) var(--ease); }
 .screen__clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: var(--fs-s); font-weight: 600; line-height: 1.55; color: var(--ink-300); transition: color var(--t-fast) var(--ease); }
-.screen__clip b { display: block; color: var(--ink-500); font-weight: 800; font-variant-numeric: tabular-nums; }
+.screen__clip b { display: block; color: var(--ink-300); font-weight: 800; font-variant-numeric: tabular-nums; }
 .screen__reel a:hover img, .screen__reel a:focus-visible img, .screen__reel a[aria-current] img { opacity: 1; filter: none; }
 .screen__reel a:hover .screen__clip, .screen__reel a[aria-current] .screen__clip { color: #fff; }
 .screen__reel a[aria-current] .screen__clip b { color: var(--snd-sun); }
@@ -503,7 +503,7 @@ main:focus { outline: none; }
    The one sun-coloured band: the agency's own channels, as large plain targets. */
 .follow { --notch: 56px; margin-block-start: var(--band); background: var(--snd-sun); color: var(--ink-900); clip-path: polygon(0 calc(var(--notch) * 1.035), var(--notch) 0, 100% 0, 100% 100%, 0 100%); }
 .follow__inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--s-6); padding-block: var(--s-7) var(--s-7); }
-.follow__kicker { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-s); font-weight: 700; color: var(--sun-ink); }
+.follow__kicker { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-s); font-weight: 700; color: var(--ink-900); }
 .follow__kicker .ico { width: 18px; height: 18px; }
 .follow h2 { margin-block: var(--s-2); font-size: var(--fs-h1); font-weight: 800; line-height: 1.3; }
 .follow__words > p:last-child { font-size: var(--fs-m); color: var(--ink-800); }
@@ -577,3 +577,12 @@ body:has(.follow) .site-footer { clip-path: none; }
 .pswp__snd-caption .tag { background: var(--snd-sky); color: var(--ink-900); }
 .picture--zoom { cursor: zoom-in; }
 .lens__grid a { cursor: zoom-in; }
+
+/* Moving between pages: the sun line and the dot of «ن» at its head (site.js). */
+.nav-loader { position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 70; height: 9px; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; }
+.nav-loader span { position: absolute; inset-block-start: 0; inset-inline: 0; height: 3px; background: var(--snd-sun); transform: translateX(100%); }
+.nav-loader span::after { content: ""; position: absolute; inset-block-start: -1px; left: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--snd-sun); box-shadow: 0 0 0 2px var(--ink-900); }
+.nav-loader.is-running { opacity: 1; visibility: visible; }
+.nav-loader.is-running span { animation: nav-run 9s cubic-bezier(.08, .7, .15, 1) forwards; }
+@keyframes nav-run { 0% { transform: translateX(100%); } 8% { transform: translateX(62%); } 100% { transform: translateX(6%); } }
+@media (prefers-reduced-motion: reduce) { .nav-loader.is-running span { animation: none; transform: translateX(40%); } }

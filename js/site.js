@@ -233,4 +233,39 @@
       document.getElementById('main')?.focus({ preventScroll: true });
     });
   }
+  // Leaving for another page: a sun line runs along the top, the dot of «ن»
+  // at its head, from the click until the next page paints. Listens on window
+  // in the bubble phase, so the player, the photo viewer and the menu, which
+  // keep their clicks, have already said so through defaultPrevented.
+  const navLine = document.createElement('div');
+  navLine.className = 'nav-loader';
+  navLine.setAttribute('aria-hidden', 'true');
+  navLine.innerHTML = '<span></span>';
+  document.body.append(navLine);
+  let navTimer;
+  const startNav = () => {
+    navLine.classList.add('is-running');
+    clearTimeout(navTimer);
+    // A move the reader stopped (Esc, the stop button) fires nothing; let go.
+    navTimer = setTimeout(() => navLine.classList.remove('is-running'), 12000);
+  };
+  const leavesPage = (link) => {
+    if (link.target && link.target !== '_self') return false;
+    if (link.hasAttribute('download')) return false;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return false;
+    if (url.pathname === location.pathname && url.search === location.search) return false;
+    return !/^\/(storage|media|share)\//.test(url.pathname) && !/\.(jpe?g|png|webp|gif|svg|mp4|mp3|pdf|zip|xml)$/i.test(url.pathname);
+  };
+  addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (link && leavesPage(link)) startNav();
+  });
+  addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!event.defaultPrevented && (form.getAttribute('method') || 'get').toLowerCase() === 'get' && !form.target) startNav();
+  });
+  // A page restored from the back/forward cache comes back with its line on.
+  addEventListener('pageshow', () => { clearTimeout(navTimer); navLine.classList.remove('is-running'); });
 })();
