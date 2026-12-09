@@ -96,6 +96,12 @@ if (dialog) {
     stage.replaceChildren();
     opener?.focus({ preventScroll: true });
   });
+  // Taken down, Vidstack's YouTube provider rejects the commands it still had
+  // queued with «provider destroyed». Expected on every close, so not an error.
+  addEventListener('unhandledrejection', (event) => {
+    const reason = event.reason?.message ?? event.reason;
+    if (reason === 'provider destroyed') event.preventDefault();
+  });
   // A press on the backdrop closes, as the menu panel does.
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
 
