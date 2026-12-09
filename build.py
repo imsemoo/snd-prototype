@@ -26,8 +26,17 @@ for item in S:
     item['title'], item['dek'] = plain(item['title']), plain(item['dek'])
 ART['paras'] = [plain(p) for p in ART['paras']]
 ART['place'] = plain(ART['place'])
+# The agency's own clips, from its YouTube channel's feed (youtube.com/@snadps).
+# Hashtags and the anti-filter spelling «الاحـ تلال» are the channel's, not the page's.
+from datetime import timedelta, timezone
+VIDEOS = json.loads((ROOT / 'videos.json').read_text(encoding='utf8'))
+for v in VIDEOS:
+    t = re.sub(r'#\S+', ' ', v['title']).replace('الاحـ تلال', 'الاحتلال')
+    v['title'] = plain(re.sub(r'\|.*$', '', t))
+    v['at'] = datetime.fromisoformat(v['at']).astimezone(timezone(timedelta(hours=2))).isoformat(timespec='minutes')
+    v['place'] = next((w for w in ('غزة', 'الضفة', 'القدس', 'سلفيت') if w in v['title']), 'فلسطين')
 GLYPHS = json.loads((ROOT / 'glyphs.json').read_text(encoding='utf8'))
-VER = '26'
+VER = '27'
 
 MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
 DESKS = [('الرئيسية', 'index.html'), ('فلسطيني', 'category.html'), ('إسرائيلي', 'category.html'), ('تقارير خاصة', 'category.html'),
@@ -152,6 +161,8 @@ SPRITE = '''<svg width="0" height="0" style="position:absolute" aria-hidden="tru
 
 
 def frame(title, body, current='', page_class=''):
+    PLAYER = PLAYER_DIALOG if 'data-play' in body else ''
+    VIEWER = '<link rel="stylesheet" href="vendor/photoswipe-5.4.4/photoswipe.css">' if ('data-gallery' in body or 'data-lead-photo' in body) else ''
     nav = ''.join(f'<li><a href="{u}"{" aria-current=\"page\"" if n == current else ""}>{e(n)}</a></li>' for n, u in DESKS)
     social = ''.join(f'<li><a href="{u}" target="_blank" rel="noopener" aria-label="{e(n)}">{glyph(g)}</a></li>' for n, u, g in SOCIAL)
     panel_nav = '''<li><a href="index.html">الرئيسية</a></li>
@@ -172,6 +183,7 @@ def frame(title, body, current='', page_class=''):
 <link rel="preload" href="fonts/NotoKufiArabic-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css?v={VER}">
 <link rel="stylesheet" href="css/signature.css?v={VER}">
+{VIEWER}
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="{page_class}">
@@ -206,6 +218,7 @@ def frame(title, body, current='', page_class=''):
 <main id="main" tabindex="-1">
 {body}
 </main>
+{PLAYER}
 <a class="to-top" href="#main" aria-label="العودة إلى الأعلى" data-to-top><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></a>
 <footer class="site-footer">
   <div class="container">
@@ -223,10 +236,28 @@ def frame(title, body, current='', page_class=''):
   </div>
 </footer>
 <script src="js/site.js?v={VER}" defer></script>
+<script type="module" src="js/media.js?v={VER}"></script>
 </body>
 </html>
 '''
 
+
+# The video player: one dialog for the whole page, filled with Vidstack on the
+# first press (js/media.js). Its words are Vidstack's, in Arabic.
+PLAYER_WORDS = {'Play': 'تشغيل', 'Pause': 'إيقاف مؤقت', 'Mute': 'كتم الصوت', 'Unmute': 'إلغاء كتم الصوت', 'Volume': 'مستوى الصوت',
+                'Enter Fullscreen': 'ملء الشاشة', 'Exit Fullscreen': 'الخروج من ملء الشاشة', 'Fullscreen': 'ملء الشاشة',
+                'Enter PiP': 'صورة داخل صورة', 'Exit PiP': 'إغلاق صورة داخل صورة', 'Settings': 'الإعدادات', 'Speed': 'السرعة',
+                'Quality': 'الجودة', 'Auto': 'تلقائي', 'Normal': 'عادي', 'Captions': 'الترجمة', 'Off': 'إيقاف', 'Seek Forward': 'تقديم',
+                'Seek Backward': 'ترجيع', 'Playback': 'التشغيل', 'Audio': 'الصوت', 'Loop': 'تكرار', 'LIVE': 'مباشر', 'Default': 'افتراضي'}
+PLAYER_DIALOG = f'''<dialog class="player" aria-labelledby="player-title" data-player data-vidstack="vendor/vidstack-1.15.6/vidstack.js" data-css="vendor/vidstack-1.15.6/styles/default/theme.css,vendor/vidstack-1.15.6/styles/default/layouts/video.css" data-error="تعذر تشغيل الفيديو" data-words="{e(json.dumps(PLAYER_WORDS, ensure_ascii=False))}">
+  <div class="player__head">
+    <span class="tag" data-player-tag></span>
+    <h2 id="player-title" data-player-title></h2>
+    <form method="dialog"><button class="icon-button player__close" type="submit" aria-label="إغلاق"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></form>
+  </div>
+  <div class="player__stage" data-player-stage></div>
+  <p class="player__foot"><a href="#" target="_blank" rel="noopener" data-player-link>{glyph('youtube', 16)}شاهد على قناة سند</a></p>
+</dialog>'''
 
 CHEVRON = {'prev': '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>', 'next': '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>'}
 
@@ -370,28 +401,28 @@ def home():
 
   <section class="screen" aria-labelledby="b-watch" data-screen>
     <div class="container">
-      {head('فيديو', 'كل الفيديو', 'h2', 'b-watch')}
+      {head('فيديو', 'قناة سند على يوتيوب', 'h2', 'b-watch').replace('href="category.html"', 'href="https://www.youtube.com/@snadps" target="_blank" rel="noopener"')}
       <div class="screen__stage" data-stage>
         <div class="screen__view">
-          <a class="screen__poster" href="article.html" aria-label="شغل الفيديو {e(watch[0]['title'])}" data-stage-link><img src="img/news/{watch[0]['photo']}-800.jpg" alt="" width="800" height="450" loading="lazy" data-stage-img></a>
+          <a class="screen__poster" href="https://www.youtube.com/watch?v={VIDEOS[0]['id']}" aria-label="شغل الفيديو {e(VIDEOS[0]['title'])}" data-stage-link data-play-current><img src="img/video/{VIDEOS[0]['id']}-800.jpg" alt="" width="800" height="450" loading="lazy" data-stage-img></a>
           <div class="screen__caption">
-            <a class="tag" href="category.html" data-stage-desk>{e(watch[0]['desk'])}</a>
-            <h3><a href="article.html" data-stage-title>{e(watch[0]['title'])}</a></h3>
-            <p data-stage-dek>{e(watch[0]['dek'])}</p>
-            <p class="screen__meta"><time data-stage-time>{when(watch[0])}</time><span><b data-stage-index>01</b> من {len(watch):02d}</span></p>
+            <span class="tag" data-stage-desk>{e(VIDEOS[0]['place'])}</span>
+            <h3><a href="https://www.youtube.com/watch?v={VIDEOS[0]['id']}" data-stage-title data-play-current>{e(VIDEOS[0]['title'])}</a></h3>
+            <p data-stage-dek hidden></p>
+            <p class="screen__meta"><time data-stage-time>{ago(VIDEOS[0])}</time><span><b data-stage-index>01</b> من {len(VIDEOS):02d}</span></p>
           </div>
         </div>
-        <a class="screen__sun" href="article.html" tabindex="-1" aria-hidden="true" data-stage-sun><svg viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z"/></svg></a>
+        <a class="screen__sun" href="https://www.youtube.com/watch?v={VIDEOS[0]['id']}" tabindex="-1" aria-hidden="true" data-stage-sun data-play-current><svg viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z"/></svg></a>
       </div>
       <ol class="screen__reel" aria-label="قائمة الفيديو">
-{''.join(f'''        <li><a href="article.html"{' aria-current="true"' if i == 0 else ''} data-clip data-img="img/news/{x['photo']}-800.jpg" data-desk="{e(x['desk'])}" data-title="{e(x['title'])}" data-dek="{e(x['dek'])}" data-time="{when(x)}"><span class="screen__bar" data-bar><img src="img/news/{x['photo']}-400.jpg" alt="" width="400" height="225" loading="lazy"></span><i class="screen__tick" aria-hidden="true"></i><span class="screen__clip"><b>{i + 1:02d}</b>{e(x['title'])}</span></a></li>
-''' for i, x in enumerate(watch))}      </ol>
+{''.join(f'''        <li><a href="https://www.youtube.com/watch?v={x['id']}"{' aria-current="true"' if i == 0 else ''} data-clip data-play="youtube/{x['id']}" data-poster="img/video/{x['id']}-800.jpg" data-img="img/video/{x['id']}-800.jpg" data-desk="{e(x['place'])}" data-title="{e(x['title'])}" data-dek="" data-time="{ago(x)}"><span class="screen__bar" data-bar><img src="img/video/{x['id']}-400.jpg" alt="" width="400" height="225" loading="lazy"></span><i class="screen__tick" aria-hidden="true"></i><span class="screen__clip"><b>{i + 1:02d}</b>{e(x['title'])}</span></a></li>
+''' for i, x in enumerate(VIDEOS))}      </ol>
     </div>
   </section>
 
   <section class="container band lens" aria-labelledby="b-lens">
     <header class="section-head">{TICKS}<h2 id="b-lens">عدسة سند</h2>{ico('camera', 'ico section-head__ico')}<a class="section-head__more" href="category.html">كل الصور</a></header>
-    <ul class="lens__grid">{''.join(f'<li><a href="article.html"><img src="img/news/{x['photo']}-800.jpg" srcset="img/news/{x['photo']}-400.jpg 400w, img/news/{x['photo']}-800.jpg 800w" sizes="(max-width: 720px) 100vw, {'50vw' if i == 0 else '25vw'}" alt="" width="800" height="450" loading="lazy"><span class="lens__caption"><span class="lens__desk">{e(x['desk'])}</span>{e(x['title'])}</span></a></li>' for i, x in enumerate(lens))}</ul>
+    <ul class="lens__grid" data-gallery>{''.join(f'<li><a href="article.html" data-photo="img/news/{x['photo']}-800.jpg" data-photo-desk="{e(x['desk'])}" data-photo-title="{e(x['title'])}"><img src="img/news/{x['photo']}-800.jpg" srcset="img/news/{x['photo']}-400.jpg 400w, img/news/{x['photo']}-800.jpg 800w" sizes="(max-width: 720px) 100vw, {'50vw' if i == 0 else '25vw'}" alt="" width="800" height="450" loading="lazy"><span class="lens__caption"><span class="lens__desk">{e(x['desk'])}</span><span class="lens__title">{e(x['title'])}</span></span></a></li>' for i, x in enumerate(lens))}</ul>
   </section>
 
   <div class="container band trio">
@@ -451,7 +482,7 @@ def article():
           <button class="tool" type="button" data-share><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>مشاركة</button>
         </div>
       </header>
-      <figure class="article__figure"><div class="picture"><img src="img/news/{s["photo"]}-800.jpg" alt="" width="800" height="450" fetchpriority="high"></div><figcaption>وصف الصورة ومصدرها يكتبه المحرر</figcaption></figure>
+      <figure class="article__figure"><a class="picture picture--zoom" href="img/news/{s["photo"]}-800.jpg" data-lead-photo data-photo="img/news/{s["photo"]}-800.jpg" aria-label="تكبير الصورة"><img src="img/news/{s["photo"]}-800.jpg" alt="" width="800" height="450" fetchpriority="high"></a><figcaption>وصف الصورة ومصدرها يكتبه المحرر</figcaption></figure>
       <div class="prose" data-prose>{body_html}</div>
       <nav class="tags" aria-label="الوسوم"><a href="category.html">غزة</a><a href="category.html">البنية التحتية</a><a href="category.html">الصرف الصحي</a><a href="category.html">إعمار غزة</a></nav>
     </article>
