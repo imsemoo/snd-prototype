@@ -1,0 +1,381 @@
+/* سند — the signature layer: masthead, the slip (breaking), the stage (lead),
+   picks and the screen (video). Every shape here is drawn from the mark: bars
+   at one slant (≈45°, "/"), a sky echo under a bar, and the sun for «now».
+   The slant never mirrors in RTL; layout does. */
+
+:root {
+  --cut: 48px;          /* the mark's slant cut on a large picture's corner */
+  --cut-s: 16px;        /* the same cut on a small picture */
+  --step: 120px;        /* how far the stage's slab climbs onto the photo */
+  --t-wipe: 560ms;
+}
+
+/* ───────── Tag: a desk's name on one slanted bar ───────── */
+.tag {
+  display: inline-flex; align-items: center; justify-self: start;
+  height: 26px; padding-inline: 14px;
+  font-size: var(--fs-label); font-weight: 700; line-height: 1;
+  color: #fff; background: var(--snd-navy);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+a.tag:hover { background: var(--ink-900); }
+.tag--breaking { background: var(--breaking); }
+.tag--update { background: var(--ink-900); }
+
+/* The sun: «now». A disc that breathes, once a second and a half, nothing more. */
+.sun { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--snd-sun); }
+
+/* ───────── Masthead: the mast ───────── */
+.masthead { position: sticky; inset-block-start: 0; z-index: 30; background: var(--ink-900); color: #fff; }
+.masthead__bar { position: relative; display: flex; align-items: center; gap: var(--s-6); height: 68px; transition: height var(--t-calm) var(--ease); }
+.masthead__brand { flex: none; display: block; }
+.masthead__brand img { height: 38px; width: auto; transition: height var(--t-calm) var(--ease); }
+.masthead.is-compact .masthead__bar { height: 54px; }
+.masthead.is-compact .masthead__brand img { height: 30px; }
+
+/* Desks: separated by the mark's slant; the current one sits on a sun bar with
+   its sky echo, and that bar glides to whatever desk the reader points at. */
+.desks { flex: 1; min-width: 0; align-self: stretch; }
+.desks__track { position: relative; height: 100%; overflow-x: auto; scrollbar-width: none; }
+.desks__track::-webkit-scrollbar { display: none; }
+.desks ul { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; width: max-content; }
+.desks li { display: flex; align-items: center; }
+.desks li + li::before { content: ""; width: 1px; height: 18px; background: var(--ink-500); transform: skewX(-44deg); }
+.desks a { display: flex; align-items: center; height: 34px; padding-inline: 18px; font-size: var(--fs-s); font-weight: 600; color: var(--ink-300); white-space: nowrap; transition: color var(--t-fast) var(--ease); }
+.desks a:hover { color: #fff; }
+.desks a[data-marked] { color: var(--ink-900); }
+.desks__marker {
+  position: absolute; inset-block-start: 50%; left: 0; z-index: 0;
+  width: var(--w, 0); height: 34px; margin-block-start: -17px;
+  background: var(--snd-sun);
+  transform: translateX(var(--x, 0)) skewX(-44deg);
+  transition: transform 360ms var(--ease), width 360ms var(--ease);
+  pointer-events: none;
+}
+.desks__marker::after { content: ""; position: absolute; left: -7px; inset-block-end: -8px; width: 45%; height: 4px; background: var(--snd-sky); }
+html:not(.js) .desks__marker { display: none; }
+html:not(.js) .desks a[aria-current] { color: var(--ink-900); background: var(--snd-sun); }
+
+.masthead__tools { display: flex; align-items: center; gap: 2px; }
+.masthead__date { margin-inline-end: var(--s-3); font-size: var(--fs-meta); color: var(--ink-300); white-space: nowrap; }
+.masthead__date b { color: #fff; font-weight: 600; }
+.masthead .icon-button:hover { background: rgb(255 255 255 / .08); color: var(--snd-sun); }
+
+/* Search: drawn over the mast along the slant, from the start of the line. */
+.masthead__search { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: var(--s-3); padding-inline: inherit; background: var(--ink-900); }
+.masthead__search[hidden] { display: none; }
+.masthead__search label { flex: none; font-size: var(--fs-meta); color: var(--ink-300); }
+.masthead__search input { flex: 1; min-width: 0; height: 44px; padding-inline: var(--s-2); border: 0; border-block-end: 2px solid var(--snd-sun); background: transparent; color: #fff; font-size: var(--fs-l); }
+.masthead__search input::placeholder { color: var(--ink-300); }
+.masthead__search input:focus { outline: none; border-color: #fff; }
+.masthead__search button[type="submit"] { flex: none; height: 44px; padding-inline: var(--s-5); border: 0; background: var(--snd-sun); color: var(--ink-900); font-weight: 700; cursor: pointer; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+
+/* ───────── The slip: breaking and updates hang from the mast ───────── */
+.slip { border-block-end: 1px solid var(--line); background: var(--surface); }
+.slip__row { display: flex; align-items: center; gap: var(--s-4); min-height: 52px; }
+.slip__items { position: relative; flex: 1; min-width: 0; display: grid; }
+.slip__items > li { grid-area: 1 / 1; display: flex; align-items: center; gap: var(--s-4); min-width: 0; transition: opacity 320ms var(--ease), transform 320ms var(--ease), visibility 0s linear 320ms; }
+.slip__items > li:not(.is-shown) { visibility: hidden; opacity: 0; transform: translateY(10px); }
+.slip__items > li.is-shown { transition-delay: 0s; }
+/* The kind hangs from the mast: flush with its bottom edge, one slanted bar. */
+.slip .tag { align-self: flex-start; height: 34px; padding-inline: 18px; font-size: var(--fs-s); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 12px 100%); }
+.slip__items a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: var(--fs-m); }
+.slip__items a:hover { color: var(--snd-navy); text-decoration: underline; text-underline-offset: 5px; }
+.slip__items time { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-meta); font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.slip__nav { flex: none; display: flex; align-items: center; gap: 2px; margin-inline-start: auto; }
+.slip__count { min-width: 44px; text-align: center; font-size: var(--fs-meta); font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.slip__nav button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; color: var(--ink-900); }
+.slip__nav button:hover { border-color: var(--ink-900); }
+.slip__nav svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+html:not(.js) .slip__nav { display: none; }
+
+/* ───────── The stage: the lead story as an event ───────── */
+/* The photo is cut at its corner by the slant; a slab of paper climbs onto its
+   lower edge in one slanted step, so the words never sit on the picture and
+   the photo still reads as one shape. «حول الخبر» lives inside that step. */
+.stage { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 300px var(--step) auto; column-gap: var(--gap); }
+.stage > * { min-width: 0; }
+.stage__photo { grid-column: 1 / 10; grid-row: 1 / 3; position: relative; display: block; overflow: hidden; background: var(--paper-2); clip-path: polygon(0 var(--cut), var(--cut) 0, 100% 0, 100% 100%, 0 100%); }
+.stage__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease); }
+.stage:hover .stage__photo img { transform: scale(1.025); }
+
+.stage__slab {
+  --cols: 9; --cut-cols: 2;
+  --cut-x: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) * var(--cut-cols) + var(--cut-cols) * var(--gap));
+  grid-column: 1 / 10; grid-row: 2 / 4; position: relative; z-index: 1;
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gap);
+  background: var(--paper);
+  clip-path: polygon(var(--cut-x) 0, 100% 0, 100% 100%, 0 100%, 0 var(--step), calc(var(--cut-x) - var(--step)) var(--step));
+}
+.stage__words { grid-column: 1 / 8; display: grid; gap: var(--s-3); align-content: start; padding-block: var(--s-5) var(--s-6); }
+.stage__title { font-size: clamp(1.75rem, 1.1rem + 2vw, 2.625rem); font-weight: 800; line-height: 1.5; text-wrap: balance; }
+.stage__title a:hover { color: var(--snd-navy); }
+.stage__dek { max-width: 46em; font-size: var(--fs-l); line-height: 1.7; color: #3E476E; }
+.stage__meta { display: flex; align-items: center; gap: var(--s-3); font-size: var(--fs-meta); color: var(--muted); }
+.stage__meta time { font-weight: 700; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+
+.stage__around { grid-column: 8 / 10; display: grid; gap: var(--s-3); align-content: start; padding-block: calc(var(--step) + var(--s-4)) var(--s-6); }
+.stage__around h3 { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-label); font-weight: 800; color: var(--muted); }
+.stage__around h3::before { content: ""; width: 14px; height: 2px; background: var(--snd-sky); transform: skewY(-44deg); }
+.stage__around li + li { padding-block-start: var(--s-3); border-block-start: 1px solid var(--line); }
+.stage__around a { display: block; font-size: var(--fs-s); font-weight: 700; line-height: 1.5; }
+.stage__around a:hover { color: var(--snd-navy); text-decoration: underline; text-underline-offset: 4px; }
+
+/* The thread: what happened, in order, the sun on the newest. Nodes are the
+   mark's bars; the spine is one hairline. */
+.thread { grid-column: 10 / 13; grid-row: 1 / 4; display: flex; flex-direction: column; padding-inline-start: var(--s-2); contain: size; } /* the lead sets the height; the script drops the items that do not fit */
+.thread__head { display: flex; align-items: center; gap: var(--s-2); padding-block-end: var(--s-3); border-block-end: 2px solid var(--line-strong); }
+.thread__head h2 { font-size: var(--fs-l); font-weight: 800; }
+.thread__head span:last-child { margin-inline-start: auto; font-size: var(--fs-meta); color: var(--muted); }
+.thread__list { position: relative; flex: 1; padding-block: var(--s-3); overflow: hidden; }
+.thread__list li[hidden] { display: none; }
+.thread__list::before { content: ""; position: absolute; inset-block: var(--s-4); inset-inline-start: 4px; width: 1px; background: var(--ink-300); }
+.thread__list li { position: relative; display: grid; gap: 2px; padding-block: var(--s-2) var(--s-3); padding-inline-start: var(--s-5); }
+.thread__list li::before { content: ""; position: absolute; inset-inline-start: 1px; inset-block-start: 13px; width: 7px; height: 3px; background: var(--snd-navy); transform: skewY(-44deg); }
+.thread__list li:first-child::before { inset-inline-start: 0; inset-block-start: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--snd-sun); transform: none; }
+.thread__list time { font-size: var(--fs-meta); font-weight: 700; color: var(--snd-navy); font-variant-numeric: tabular-nums; }
+.thread__list a { font-size: var(--fs-s); font-weight: 600; line-height: 1.55; }
+.thread__list a:hover { color: var(--snd-navy); text-decoration: underline; text-underline-offset: 4px; }
+.thread__all { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: var(--s-4); background: var(--ink-900); color: #fff; font-size: var(--fs-s); font-weight: 700; clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px); }
+.thread__all::after { content: "←"; font-family: system-ui, sans-serif; color: var(--snd-sun); }
+.thread__all:hover { background: var(--snd-navy); }
+
+/* ───────── Picks: four the desk chose, one ruled row ───────── */
+/* Equal columns: the gap is doubled and the rule drawn in its middle, so every
+   picture is the same width. */
+.picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: calc(2 * var(--gap)); border-block: 1px solid var(--line); }
+.picks .story { position: relative; padding-block: var(--s-4) var(--s-5); }
+.picks .story + .story::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(-1 * var(--gap)); width: 1px; background: var(--line); }
+.picks .picture { clip-path: polygon(0 var(--cut-s), var(--cut-s) 0, 100% 0, 100% 100%, 0 100%); }
+.picks .story__title { font-size: var(--fs-m); }
+
+/* ───────── The screen: video has its own room ─────────
+   The mark, rebuilt from the clips: five bars leaning at the logo's angle,
+   a sky tick under each, and the sun (the play button) sitting over the bar
+   that is on screen. It glides from bar to bar like the desk marker. */
+.screen { --bar-h: 132px; --lean: calc(var(--bar-h) * .966); background: var(--ink-900); color: #fff; padding-block: var(--s-2) var(--s-8); }
+.screen .section-head { border-color: var(--snd-sun); }
+.screen .section-head h2 { color: #fff; }
+.screen .section-head svg { color: var(--snd-sun); }
+.screen .section-head__more { color: var(--snd-sun); }
+
+/* The picture is shown whole (16:9, as shot); the words stand beside it on
+   the band's ink. Both sit on one horizon line, and the sun rides it. */
+.screen__stage { position: relative; }
+.screen__stage::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--line-dark); }
+.screen__view { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
+.screen__poster { position: relative; display: block; grid-column: 1 / 9; aspect-ratio: 16 / 9; overflow: hidden; background: var(--ink-800); clip-path: polygon(0 var(--cut), var(--cut) 0, 100% 0, 100% 100%, 0 100%); }
+.screen__poster img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--ease); }
+.screen__poster img { position: absolute; inset: 0; }
+.screen__poster:hover img { transform: scale(1.02); }
+.screen__poster:focus-visible { outline: 3px solid var(--snd-sun); outline-offset: -3px; }
+
+/* The words stand on ink, never on the picture. Its edge leans like a bar:
+   the ink is skewed from its foot, so the text box under it stays square. */
+.screen__caption { grid-column: 9 / 13; display: grid; gap: var(--s-3); padding-block-end: calc(44px + var(--s-5)); } /* room for the sun when it rides under the words */
+.screen__caption .tag { justify-self: start; background: var(--snd-sky); color: var(--ink-900); }
+.screen__caption h3 { font-size: clamp(1.25rem, .9rem + 1vw, 1.75rem); font-weight: 800; line-height: 1.45; text-wrap: balance; }
+.screen__caption h3 a:hover { color: var(--snd-sun); }
+.screen__caption > p:not(.screen__meta) { color: var(--ink-300); font-size: var(--fs-s); line-height: 1.7; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.screen__meta { display: flex; align-items: baseline; gap: var(--s-4); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
+.screen__meta span { color: var(--ink-300); }
+.screen__meta b { color: var(--snd-sun); font-weight: 800; }
+
+/* Play: the sun. Its centre sits on the picture's lower edge. */
+.screen__sun { position: absolute; left: var(--sun-x, var(--s-7)); bottom: -44px; top: var(--sun-y, auto); z-index: 2; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--snd-sun); color: var(--ink-900); box-shadow: 0 0 0 8px var(--ink-900); transition: left var(--t-wipe) var(--ease), transform var(--t-calm) var(--ease); }
+.screen__sun svg { width: 26px; height: 26px; margin-inline-end: -4px; fill: currentColor; direction: ltr; }
+.screen__sun:hover, .screen__stage:has(.screen__poster:hover) .screen__sun { transform: scale(1.06); }
+.screen__sun:active { transform: scale(.96); }
+.screen__stage.is-swapping .screen__poster img { animation: slant-in var(--t-wipe) var(--ease) both; }
+.screen__stage.is-swapping .screen__caption > * { animation: rise 360ms var(--ease) both; }
+
+/* The reel: five bars. The top of the first bar ends where the picture ends,
+   the foot of the last where it starts, so the room is one width. */
+.screen__reel { display: flex; gap: var(--s-4); margin-block-start: 36px; padding-right: var(--lean); }
+.screen__reel li { flex: 1 1 0; min-width: 0; }
+.screen__reel a { display: grid; gap: var(--s-3); }
+.screen__bar { position: relative; display: block; height: var(--bar-h); overflow: hidden; background: var(--ink-800); transform: skewX(-44deg); transform-origin: bottom; }
+.screen__bar img { position: absolute; left: 0; bottom: 0; width: calc(100% + var(--lean)); max-width: none; height: 100%; object-fit: cover; transform: skewX(44deg); transform-origin: bottom left; opacity: .5; filter: saturate(.4); transition: opacity var(--t-calm) var(--ease), filter var(--t-calm) var(--ease); }
+.screen__tick { justify-self: end; width: 38%; height: 5px; background: var(--snd-sky); transform: skewX(-44deg); transition: background var(--t-fast) var(--ease), width var(--t-calm) var(--ease); }
+.screen__clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: var(--fs-s); font-weight: 600; line-height: 1.55; color: var(--ink-300); transition: color var(--t-fast) var(--ease); }
+.screen__clip b { display: block; color: var(--ink-500); font-weight: 800; font-variant-numeric: tabular-nums; }
+.screen__reel a:hover img, .screen__reel a:focus-visible img, .screen__reel a[aria-current] img { opacity: 1; filter: none; }
+.screen__reel a:hover .screen__clip, .screen__reel a[aria-current] .screen__clip { color: #fff; }
+.screen__reel a[aria-current] .screen__clip b { color: var(--snd-sun); }
+.screen__reel a[aria-current] .screen__tick { width: 62%; background: var(--snd-sun); }
+.screen__reel a:focus-visible { outline: none; }
+.screen__reel a:focus-visible .screen__clip { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ───────── Motion: one direction, along the slant, from the start of the line ───────── */
+@keyframes slant-in {
+  from { clip-path: polygon(calc(100% + 120px) 0, 100% 0, 100% 100%, 100% 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, -120px 100%); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes breathe { 50% { box-shadow: 0 0 0 6px rgb(253 185 19 / .28); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrances run on CSS alone, so a page whose script failed still ends whole. */
+  .stage__photo img { animation: slant-in 720ms var(--ease) both; }
+  .stage__words > *, .stage__around { animation: rise 520ms var(--ease) both; }
+  .stage__words > :nth-child(1) { animation-delay: 220ms; }
+  .stage__words > :nth-child(2) { animation-delay: 280ms; }
+  .stage__words > :nth-child(3) { animation-delay: 340ms; }
+  .stage__words > :nth-child(4) { animation-delay: 400ms; }
+  .stage__around { animation-delay: 480ms; }
+  .thread__list li:first-child::before, .thread__head .sun, .slip .sun { animation: breathe 1.6s ease-in-out infinite; }
+  .masthead__search:not([hidden]) { animation: slant-in 420ms var(--ease) both; }
+  .js .screen:not(.is-in) .screen__poster img { clip-path: polygon(calc(100% + 120px) 0, 100% 0, 100% 100%, 100% 100%); }
+  .js .screen.is-in .screen__poster img { animation: slant-in 820ms var(--ease) both; }
+  .js .screen:not(.is-in) .screen__sun { transform: scale(0); }
+  .js .screen.is-in .screen__sun { transition-delay: 0ms, 640ms; }
+  /* The bars come up one after another, along the slant. */
+  .js .screen:not(.is-in) .screen__reel li { opacity: 0; transform: translate(-18px, 18px); }
+  .js .screen.is-in .screen__reel li { transition: opacity 480ms var(--ease), transform 480ms var(--ease); }
+  .js .screen.is-in .screen__reel li:nth-child(2) { transition-delay: 70ms; }
+  .js .screen.is-in .screen__reel li:nth-child(3) { transition-delay: 140ms; }
+  .js .screen.is-in .screen__reel li:nth-child(4) { transition-delay: 210ms; }
+  .js .screen.is-in .screen__reel li:nth-child(5) { transition-delay: 280ms; }
+}
+
+/* ───────── Widths ───────── */
+@media (max-width: 1100px) {
+  .masthead__date { display: none; }
+  .desks a { padding-inline: 13px; }
+  .stage { grid-template-rows: 280px var(--step) auto; }
+  .stage__photo, .stage__slab { grid-column: 1 / -1; }
+  .stage__slab { --cols: 12; --cut-cols: 4; }
+  .stage__words { grid-column: 1 / 9; }
+  .stage__around { grid-column: 9 / 13; }
+  .thread { grid-column: 1 / -1; grid-row: 4; padding-inline-start: 0; }
+  .thread__list { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); }
+  .thread__list::before { display: none; }
+  .picks { grid-template-columns: 1fr 1fr; }
+  .picks .story:nth-child(3)::before { display: none; }
+  .picks .story:nth-child(n + 3) { border-block-start: 1px solid var(--line); }
+  .thread { contain: none; }
+  .thread__list { overflow: visible; }
+  .thread__list li:nth-child(n + 7) { display: none; }
+  /* The reel scrolls; the sun stays at the start of the picture. */
+  .screen__view { display: block; }
+  .screen__caption { padding-block: var(--s-7) var(--s-6); }
+  .screen__stage::after { display: none; }
+  .screen__sun { left: var(--s-7); }
+  .screen__reel { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); padding-right: calc(var(--gutter) + var(--lean)); }
+  .screen__reel li { flex: 0 0 220px; scroll-snap-align: start; }
+}
+@media (max-width: 900px) {
+  .masthead__bar { flex-wrap: wrap; height: auto; column-gap: var(--s-4); row-gap: 0; padding-block-start: var(--s-2); }
+  .masthead.is-compact .masthead__bar { height: auto; }
+  .masthead__tools { margin-inline-start: auto; }
+  .desks { order: 3; flex-basis: 100%; height: 48px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); border-block-start: 1px solid var(--line-dark); }
+  .desks a { padding-inline: 12px; }
+}
+@media (max-width: 720px) {
+  :root { --cut: 28px; --step: 40px; }
+  .masthead__brand img { height: 32px; }
+  .masthead.is-compact .masthead__brand img { height: 28px; }
+  .slip__row { gap: var(--s-3); min-height: 56px; }
+  .slip__items a { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--fs-s); line-height: 1.5; }
+  .slip__items time, .slip__count { display: none; }
+  .slip .tag { height: 30px; padding-inline: 14px; }
+  .slip__nav button { width: 32px; height: 32px; }
+
+  .stage { display: block; }
+  .stage__photo { aspect-ratio: 16 / 10; }
+  .stage__slab { display: block; width: calc(100% - 40px); margin-block-start: calc(-1 * var(--step)); clip-path: polygon(var(--step) 0, 100% 0, 100% 100%, 0 100%, 0 var(--step)); }
+  .stage__words { padding-block: var(--s-4) var(--s-5); }
+  .stage__title { font-size: 1.5rem; }
+  .stage__dek { font-size: var(--fs-m); }
+  .stage__around { padding-block: var(--s-4) 0; border-block-start: 1px solid var(--line); }
+  .thread { margin-block-start: var(--s-6); }
+  .thread__list { display: block; }
+  .thread__list::before { display: block; }
+  .thread__list li:nth-child(n + 6) { display: none; }
+
+  .picks { grid-template-columns: 1fr; border-block-end: 0; }
+  .picks .story { grid-template-columns: 120px minmax(0, 1fr); column-gap: var(--s-3); padding: var(--s-3) 0; border-block-end: 1px solid var(--line); }
+  .picks .story::before { display: none; }
+  .picks .story > .picture { grid-row: span 3; margin: 0; }
+  .picks .story:nth-child(n + 3) { border-block-start: 0; }
+
+  .screen { --bar-h: 104px; }
+  .screen__caption { padding-block-start: var(--s-6); }
+  .screen__sun { left: var(--s-4); width: 64px; height: 64px; box-shadow: 0 0 0 6px var(--ink-900); }
+  .screen__sun svg { width: 20px; height: 20px; }
+  .screen__reel li { flex-basis: 168px; }
+}
+.menu-panel__social { padding: var(--s-4) var(--s-4) var(--s-6); }
+
+/* ───────── Figures: «أرقام من التغطية» ─────────
+   Four numbers quoted from the day's stories. Each one stands behind a bar of
+   the mark, so the row reads as the mark's rhythm: bar, figure, bar, figure. */
+.figures__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+.figures__list li { min-width: 0; }
+.figures__list a { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--s-2); row-gap: var(--s-1); padding-inline-start: 76px; padding-block: var(--s-2); }
+/* A bar as tall as the figure, leaning from its foot: the top meets the item's start edge. */
+.figures__list a::before { content: ""; position: absolute; inset-block-start: var(--s-2); inset-inline-start: 44px; width: 14px; height: 48px; background: var(--snd-navy); transform: skewX(-44deg); transform-origin: bottom; transition: background var(--t-quick) var(--ease); }
+.figures__list a::after { content: ""; position: absolute; inset-block-start: calc(var(--s-2) + 54px); inset-inline-start: 50px; width: 20px; height: 4px; background: var(--snd-sky); transform: skewX(-44deg); } /* the sky link under every bar */
+.figures__num { font-family: var(--font-display); font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4rem); font-weight: 800; line-height: 1; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+.figures__unit { font-size: var(--fs-l); font-weight: 700; color: var(--snd-navy); }
+.figures__label { grid-column: 1 / -1; font-size: var(--fs-s); font-weight: 600; line-height: 1.5; color: var(--ink-700); }
+.figures__list time { grid-column: 1 / -1; font-size: var(--fs-meta); color: var(--muted); }
+.figures__list a:hover::before { background: var(--snd-sun); }
+.figures__list a:hover .figures__label { color: var(--ink-900); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ───────── Dark bands are bars of the mark ─────────
+   Where the page turns from paper to ink it is cut at the mark's angle: the
+   top corner at the start of the reading line, the bottom corner at its end,
+   so the band itself is one long bar. */
+.screen, .site-footer { --notch: 56px; }
+.screen { clip-path: polygon(0 calc(var(--notch) * 1.035), var(--notch) 0, 100% 0, 100% calc(100% - var(--notch) * 1.035), calc(100% - var(--notch)) 100%, 0 100%); padding-block-start: var(--s-6); }
+.site-footer { position: relative; overflow: hidden; clip-path: polygon(0 calc(var(--notch) * 1.035), var(--notch) 0, 100% 0, 100% 100%, 0 100%); }
+/* The mark itself, very large and very faint, leaving through the footer's end. */
+.site-footer::before { content: ""; position: absolute; inset-inline-end: -6%; inset-block-end: -14%; width: min(62vw, 900px); aspect-ratio: 609.5 / 163.5; background: url("../img/snd-mark-mono-white.svg") no-repeat center / contain; opacity: .045; pointer-events: none; }
+.site-footer > * { position: relative; }
+
+/* ───────── Reports: numbered, as the identity set them ───────── */
+.reports { counter-reset: report; }
+.reports > .story { counter-increment: report; position: relative; }
+.reports > .story::before { content: counter(report, decimal-leading-zero); position: absolute; z-index: 1; inset-block-start: 0; inset-inline-start: 0; padding: var(--s-1) var(--s-4) var(--s-1) var(--s-5); background: var(--ink-900); color: var(--snd-sun); font-family: var(--font-display); font-size: var(--fs-l); font-weight: 800; line-height: 1.4; font-variant-numeric: tabular-nums; clip-path: polygon(0 0, 100% 0, calc(100% - 1.4em) 100%, 0 100%); }
+
+@media (max-width: 1100px) {
+  .figures__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-6); }
+}
+@media (max-width: 720px) {
+  .screen, .site-footer { --notch: 32px; }
+  .figures__list { column-gap: var(--s-4); }
+  .figures__list a { padding-inline-start: 50px; }
+  .figures__list a > * { min-width: 0; }
+  .figures__unit { grid-column: 1 / -1; font-size: var(--fs-m); } /* a long unit drops under its number on a phone */
+  .figures__list a::before { inset-inline-start: 30px; width: 10px; height: 32px; }
+  .figures__list a::after { inset-block-start: calc(var(--s-2) + 37px); inset-inline-start: 34px; width: 14px; }
+}
+
+/* ───────── Inner pages: the same three rules ───────── */
+/* A picture still loading shows the soft bars pattern, not a flat block. */
+.picture, .article__figure .picture { background: repeating-linear-gradient(-44deg, var(--paper-2) 0 14px, color-mix(in oklab, var(--paper-2), var(--ink-900) 6%) 14px 18px); }
+
+/* «شريط السند»: each fact linked to the next by a slash, as the mark's bars
+   are linked. Yellow stays for «الآن» alone, so the markers turn sky. */
+.sanad { gap: var(--s-7); }
+.sanad div { position: relative; padding-inline-end: 0; border: 0; }
+.sanad div:not(:last-child)::after { content: ""; position: absolute; inset-block: 12px; inset-inline-end: calc(var(--s-7) / -2); width: 2px; background: var(--snd-sky); transform: skewX(-44deg); } /* the one angle, kept short */
+.sanad dt::before { width: 10px; height: 4px; border-radius: 0; background: var(--snd-sky); transform: skewX(-44deg); }
+
+/* The quote mark is two bars of the mark. */
+.pull-quote { position: relative; border-block: 0; padding-block: var(--s-2) 0; padding-inline-start: 72px; }
+.pull-quote::before { content: ""; position: absolute; inset-block-start: var(--s-3); inset-inline-start: 34px; width: 30px; height: 30px; background: linear-gradient(to left, var(--snd-navy) 0 11px, transparent 11px 19px, var(--snd-navy) 19px 30px); transform: skewX(-44deg); transform-origin: bottom; }
+.pull-quote cite::before { content: ""; display: inline-block; width: 14px; height: 4px; margin-inline-end: var(--s-2); vertical-align: middle; background: var(--snd-sky); transform: skewX(-44deg); }
+
+/* «اقرأ أيضا» wears the tag's slant. */
+.read-also { border-block-start: 1px solid var(--line-strong); } /* the slanted label carries the accent */
+.read-also .read-also__label { justify-self: start; padding: 2px var(--s-5) 2px var(--s-3); background: var(--ink-900); color: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 1.1em) 100%, 0 100%); }
+
+/* A desk's count stands behind a bar, like the front-page figures. */
+.page-head__count { position: relative; display: flex; align-items: baseline; gap: var(--s-2); padding-inline-start: 44px; font-size: var(--fs-s); font-weight: 600; color: var(--muted); }
+.page-head__count b { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 800; line-height: 1.2; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+.page-head__count::before { content: ""; position: absolute; inset-block-start: 4px; inset-inline-start: 24px; width: 10px; height: 26px; background: var(--snd-navy); transform: skewX(-44deg); transform-origin: bottom; }
+@media (max-width: 720px) {
+  .sanad div:nth-child(2n)::after { display: none; } /* two facts a row: the link only joins the pair */
+}
