@@ -27,7 +27,7 @@ for item in S:
 ART['paras'] = [plain(p) for p in ART['paras']]
 ART['place'] = plain(ART['place'])
 GLYPHS = json.loads((ROOT / 'glyphs.json').read_text(encoding='utf8'))
-VER = '24'
+VER = '25'
 
 MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
 DESKS = [('الرئيسية', 'index.html'), ('فلسطيني', 'category.html'), ('إسرائيلي', 'category.html'), ('تقارير خاصة', 'category.html'),
@@ -165,9 +165,10 @@ def frame(title, body, current='', page_class=''):
   <nav aria-label="الأقسام"><ul>{panel_nav}</ul></nav>
   <ul class="social-links menu-panel__social">{social}</ul>
 </dialog>
-<main id="main">
+<main id="main" tabindex="-1">
 {body}
 </main>
+<a class="to-top" href="#main" aria-label="العودة إلى الأعلى" data-to-top><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></a>
 <footer class="site-footer">
   <div class="container">
     <div class="site-footer__top">
@@ -461,6 +462,27 @@ def about():
     return frame('من نحن | وكالة سند للأنباء', body)
 
 
-for name, fn in [('index', home), ('article', article), ('category', category), ('search', search), ('about', about)]:
+# ── 404: the nun's dot has fallen ──
+FALLEN = ''.join(
+    f'<path class="fallen__bar" d="M{x},150 L{x+44},150 L{x+154},40 L{x+110},40 Z"/>'
+    f'<path class="fallen__sky" d="M{x+40},160 L{x+58},160 L{x+66},152 L{x+48},152 Z"/>'
+    for x in (10, 88, 166))
+
+
+def notfound():
+    body = f'''<div class="container page">
+  <section class="not-found">
+    <svg class="fallen" viewBox="0 0 360 170" aria-hidden="true" focusable="false">{FALLEN}<line class="fallen__ground" x1="0" y1="169" x2="360" y2="169"/><circle class="fallen__sun" cx="330" cy="145" r="24"/></svg>
+    <span class="kicker">خطأ 404</span>
+    <h1>الصفحة غير موجودة</h1>
+    <p>ربما تغير الرابط أو نقلت الصفحة أو حذفت جرب البحث أو ابدأ من الصفحة الرئيسية</p>
+    <form class="search-form" action="search.html" role="search"><label class="visually-hidden" for="nf-q">ابحث في الموقع</label><input id="nf-q" type="search" name="q" placeholder="عم تبحث"><button type="submit" aria-label="البحث"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button></form>
+    <a class="button" href="index.html">العودة إلى الرئيسية</a>
+  </section>
+</div>'''
+    return frame('الصفحة غير موجودة | وكالة سند للأنباء', body)
+
+
+for name, fn in [('index', home), ('article', article), ('category', category), ('search', search), ('about', about), ('404', notfound)]:
     (ROOT / f'{name}.html').write_text(fn(), encoding='utf8')
 print('built')

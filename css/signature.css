@@ -379,3 +379,67 @@ html:not(.js) .slip__nav { display: none; }
 @media (max-width: 720px) {
   .sanad div:nth-child(2n)::after { display: none; } /* two facts a row: the link only joins the pair */
 }
+
+/* ───────── The sun is the dot of «ن» ─────────
+   In the mark the sun is the nun's dot, sitting over the top of a bar. Wherever
+   the page needs a dot (a figure's bar, the first of a list, the page you are
+   on, the end of a story, the way back up) it is that sun, and nothing else
+   on the page is round. */
+
+/* Figures: every bar carries its dot, as the nun does, and lifts it on hover. */
+.figures__list li { position: relative; }
+.figures__list li::after { content: ""; position: absolute; inset-block-start: -12px; inset-inline-start: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--snd-sun); pointer-events: none; transition: transform var(--t-calm) var(--ease); }
+.figures__list li:hover::after { transform: translateY(-5px); }
+
+/* «الأكثر قراءة»: the first number sits on the sun. */
+.ranked li:first-child::before { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--snd-sun); color: var(--ink-900); font-size: var(--fs-m); line-height: 1; }
+
+/* The pager: the page you are on is the sun. */
+.pagination [aria-current] { width: 44px; padding-inline: 0; border-radius: 50%; border-color: var(--snd-sun); background: var(--snd-sun); color: var(--ink-900); }
+
+/* A story ends on the dot, the way a printed piece ends on its mark. */
+[data-prose] > p:last-of-type::after { content: ""; display: inline-block; width: .5em; height: .5em; margin-inline-start: .4em; border-radius: 50%; background: var(--snd-sun); vertical-align: .05em; }
+
+/* The way back up: the sun rises in the corner once the reader is well down the page. */
+.to-top { position: fixed; z-index: 35; inset-block-end: max(var(--s-5), env(safe-area-inset-bottom)); inset-inline-end: var(--gutter); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--snd-sun); color: var(--ink-900); box-shadow: 0 0 0 2px var(--ink-900); opacity: 0; visibility: hidden; transform: translateY(24px); transition: opacity var(--t-calm) var(--ease), transform var(--t-calm) var(--ease), visibility 0s linear var(--t-calm); }
+.to-top.is-shown { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.to-top.is-shown:hover { transform: translateY(-4px); }
+.to-top svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+html:not(.js) .to-top { display: none; }
+main:focus { outline: none; }
+
+/* 404: the dot has fallen off the nun and lies on the ground beside the bars. */
+.not-found { display: grid; justify-items: start; gap: var(--s-4); max-width: 640px; margin-inline: auto; padding-block: var(--s-7) var(--s-8); }
+.not-found h1 { font-size: var(--fs-h1); font-weight: 800; line-height: 1.4; }
+.not-found .search-form { width: 100%; }
+.fallen { width: min(100%, 320px); height: auto; direction: ltr; overflow: visible; }
+.fallen__bar { fill: var(--snd-navy); }
+.fallen__sky { fill: var(--snd-sky); }
+.fallen__ground { stroke: var(--line); stroke-width: 2; }
+.fallen__sun { fill: var(--snd-sun); transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fallen__sun { animation: sun-falls 1.3s cubic-bezier(.3, 0, .6, 1) .5s both; }
+}
+/* From its place over the middle bar, down past the bars, one small bounce. */
+@keyframes sun-falls {
+  0%   { transform: translate(-112px, -126px); }
+  55%  { transform: translate(-22px, 0); }
+  70%  { transform: translate(-10px, -16px); }
+  85%  { transform: translate(-3px, 0); }
+  92%  { transform: translate(-1px, -3px); }
+  100% { transform: none; }
+}
+
+@media (max-width: 640px) {
+  .figures__list li::after { inset-block-start: -8px; inset-inline-start: -3px; width: 13px; height: 13px; }
+  .to-top { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-top, .figures__list li::after { transition: opacity var(--t-calm) linear, visibility 0s linear var(--t-calm); }
+  .to-top.is-shown:hover, .figures__list li:hover::after { transform: none; }
+}
+
+/* The 404's way home. */
+.button { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--s-5); background: var(--ink-900); color: #fff; font-weight: 700; }
+.button:hover { background: var(--snd-navy); }

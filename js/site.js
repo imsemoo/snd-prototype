@@ -219,4 +219,18 @@
       screen.classList.add('is-in');
     }
   }
+
+  // The way back up: the sun appears once the reader is a screen and a half down.
+  const toTop = document.querySelector('[data-to-top]');
+  if (toTop) {
+    let waiting = false;
+    const place = () => { waiting = false; toTop.classList.toggle('is-shown', scrollY > innerHeight * 1.5); };
+    addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(place); } }, { passive: true });
+    toTop.addEventListener('click', (event) => {
+      event.preventDefault();
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      document.getElementById('main')?.focus({ preventScroll: true });
+    });
+  }
 })();
