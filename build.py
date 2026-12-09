@@ -27,7 +27,7 @@ for item in S:
 ART['paras'] = [plain(p) for p in ART['paras']]
 ART['place'] = plain(ART['place'])
 GLYPHS = json.loads((ROOT / 'glyphs.json').read_text(encoding='utf8'))
-VER = '25'
+VER = '26'
 
 MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
 DESKS = [('الرئيسية', 'index.html'), ('فلسطيني', 'category.html'), ('إسرائيلي', 'category.html'), ('تقارير خاصة', 'category.html'),
@@ -45,6 +45,36 @@ def when(s):
 
 def iso(s):
     return s['at']
+NOW = datetime.fromisoformat('2026-12-09T14:50:00+02:00')
+
+
+def ago(s):
+    """«منذ ساعتين» for today, the date for older: what a reader asks of a story first."""
+    d = datetime.fromisoformat(s['at'])
+    mins = int((NOW - d).total_seconds() // 60)
+    if d.date() != NOW.date() or mins < 0:
+        return f"{d.day} {MONTHS[d.month - 1]}"
+    if mins < 60:
+        return 'منذ دقيقة' if mins <= 1 else ('منذ دقيقتين' if mins == 2 else f'منذ {mins} دقائق' if mins <= 10 else f'منذ {mins} دقيقة')
+    h = mins // 60
+    return 'منذ ساعة' if h == 1 else ('منذ ساعتين' if h == 2 else f'منذ {h} ساعات' if h <= 10 else f'منذ {h} ساعة')
+
+
+def full_date(s):
+    d = datetime.fromisoformat(s['at'])
+    return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
+
+
+def ico(name, cls='ico'):
+    return f'<svg class="{cls}" aria-hidden="true"><use href="#i-{name}"/></svg>'
+
+
+def meta(s, mode='time'):
+    """The line under a story. byline: the agency, by the sun. time: when, relative today."""
+    t = f'<time datetime="{iso(s)}">{ico("clock", "ico ico--meta")}{ago(s)}</time>'
+    if mode == 'byline':
+        return f'<p class="meta"><span class="byline">وكالة سند</span>{t}</p>'
+    return f'<p class="meta">{t}</p>'
 
 
 used = set()
@@ -90,7 +120,7 @@ def story(s, weight, h='h3', size='800', dek=False, eager=False, kicker=True, pl
     parts.append(f'<{h} class="story__title"><a href="article.html">{e(s["title"])}</a></{h}>')
     if dek and s['dek']:
         parts.append(f'<p class="story__dek">{e(s["dek"])}</p>')
-    parts.append(f'<time class="time" datetime="{iso(s)}">{when(s)}</time>')
+    parts.append(meta(s, 'byline' if weight in ('lead', 'big') else 'time'))
     return f'<article class="story story--{weight} {cls}">{"".join(parts)}</article>'
 
 
@@ -110,6 +140,14 @@ SPRITE = '''<svg width="0" height="0" style="position:absolute" aria-hidden="tru
 <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
 <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 18 9 6l5 12M5.5 14h7M15 18l3-7 3 7M16 16h4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5h3.2L9 6h6l1.8 2.5H20V19H4Z"/><circle cx="12" cy="13.2" r="3.3"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17 9.5 11l4 4 7-7.5"/><path d="M15 7.5h5.5V13"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5Z"/><path d="M10 20.5h4"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-hash" viewBox="0 0 24 24"><path d="M10 4 7 20M17 4l-3 16M4.5 9h15M3.5 15h15"/></symbol>
 </svg>'''
 
 
@@ -207,6 +245,27 @@ def slip(items):
 </section>'''
 
 
+def stories_word(n):
+    """Arabic number agreement for «خبر»."""
+    if n == 1: return 'خبر واحد'
+    if n == 2: return 'خبران'
+    return f'{n} أخبار' if n <= 10 else f'{n} خبرا'
+
+
+# «قضايا الساعة»: the topics the desk keeps writing about, each with how many
+# stories carry it. Counted from the stories themselves, never typed in.
+TOPICS = [('غزة', ['غزة']), ('الضفة', ['الضفة']), ('القدس', ['القدس', 'الأقصى']), ('المنخفض الجوي', ['المنخفض']),
+          ('الاستيطان', ['الاستيطان', 'المستوطن']), ('الكنيست', ['الكنيست']), ('الخليل', ['الخليل']), ('الأسرى', ['الأسرى'])]
+
+
+def topics():
+    items = ''.join(
+        f'<li><a href="category.html"><span class="topics__name">{e(name)}</span><span class="topics__count">{stories_word(sum(1 for s in S if any(w in s["title"] + " " + s["dek"] for w in words)))}</span></a></li>'
+        for name, words in TOPICS)
+    return (f'<nav class="container topics" aria-labelledby="topics-title"><h2 class="topics__label" id="topics-title">{ico("trend")}قضايا الساعة</h2>'
+            f'<ul class="topics__list">{items}</ul></nav>')
+
+
 # ── Home ──
 def home():
     used.clear()
@@ -223,6 +282,8 @@ def home():
     arab = take(1, 'عربي') + take(2, 'عربي', photo=False)
     intl = take(1, 'دولي') + take(2, 'دولي', photo=False)
     local = take(1, 'محلي') + take(2, 'محلي', photo=False)
+    ranks = take(5)
+    lens = take(5)
 
     def column(title, items, h='h2'):
         first, rest = items[0], items[1:]
@@ -233,7 +294,7 @@ def home():
         first, rest = items[0], items[1:]
         row = (f'<article class="story story--row story--row-l">{pic(first)}<div class="story">'
                f'<h3 class="story__title"><a href="article.html">{e(first["title"])}</a></h3>'
-               f'<p class="story__dek">{e(first["dek"])}</p><time class="time" datetime="{iso(first)}">{when(first)}</time></div></article>')
+               f'<p class="story__dek">{e(first["dek"])}</p>{meta(first, "byline")}</div></article>')
         return (f'<section aria-label="{e(title)}">{head(title, "المزيد")}{row}<div class="stack">'
                 + ''.join(story(s, 'text', 'h3', kicker=False) for s in rest) + '</div></section>')
 
@@ -257,7 +318,7 @@ def home():
         <a class="tag" href="category.html">{e(lead['desk'])}</a>
         <h2 class="stage__title" id="lead-title"><a href="article.html">{e(lead['title'])}</a></h2>
         <p class="stage__dek">{e(lead['dek'])}</p>
-        <p class="stage__meta"><span>نشر</span><time datetime="{iso(lead)}">{when(lead)}</time></p>
+        <p class="stage__meta"><span class="byline">وكالة سند</span><time datetime="{iso(lead)}">{ico('calendar', 'ico ico--meta')}{full_date(lead)}</time><time datetime="{iso(lead)}">{ico('clock', 'ico ico--meta')}{ago(lead)}</time></p>
       </div>
       <aside class="stage__around" aria-labelledby="around-title">
         <h3 id="around-title">حول الخبر</h3>
@@ -271,6 +332,8 @@ def home():
     </aside>
   </section>
 
+  {topics()}
+
   <section class="container" aria-label="مختارات">
     <div class="picks">{''.join(story(x, 'mid', 'h2', size='400', kicker=True) for x in picks)}</div>
   </section>
@@ -278,6 +341,11 @@ def home():
   <section class="container figures" aria-labelledby="b-fig">
     {head('أرقام من التغطية', '', 'h2', 'b-fig')}
     <ol class="figures__list">{figures}</ol>
+  </section>
+
+  <section class="container band ranks" aria-labelledby="b-rank">
+    {head('الأكثر قراءة', '', 'h2', 'b-rank')}
+    <ol class="ranks__list">{''.join(f'<li><a class="ranks__pic" href="article.html" tabindex="-1" aria-hidden="true"><img src="img/news/{x['photo']}-400.jpg" alt="" width="400" height="225" loading="lazy"></a><span class="ranks__num" aria-hidden="true">{i + 1:02d}</span><a class="kicker" href="category.html">{e(x['desk'])}</a><h3 class="story__title"><a href="article.html">{e(x['title'])}</a></h3>{meta(x)}</li>' for i, x in enumerate(ranks))}</ol>
   </section>
 
   <section class="container band" aria-labelledby="b-pal">
@@ -321,11 +389,27 @@ def home():
     </div>
   </section>
 
+  <section class="container band lens" aria-labelledby="b-lens">
+    <header class="section-head">{TICKS}<h2 id="b-lens">عدسة سند</h2>{ico('camera', 'ico section-head__ico')}<a class="section-head__more" href="category.html">كل الصور</a></header>
+    <ul class="lens__grid">{''.join(f'<li><a href="article.html"><img src="img/news/{x['photo']}-800.jpg" srcset="img/news/{x['photo']}-400.jpg 400w, img/news/{x['photo']}-800.jpg 800w" sizes="(max-width: 720px) 100vw, {'50vw' if i == 0 else '25vw'}" alt="" width="800" height="450" loading="lazy"><span class="lens__caption"><span class="lens__desk">{e(x['desk'])}</span>{e(x['title'])}</span></a></li>' for i, x in enumerate(lens))}</ul>
+  </section>
+
   <div class="container band trio">
     {column('عربي', arab)}
     {column('دولي', intl)}
     {column('محلي', local)}
   </div>
+
+  <section class="follow" aria-labelledby="b-follow">
+    <div class="container follow__inner">
+      <div class="follow__words">
+        <p class="follow__kicker">{ico('bell')}عاجل الأخبار أولا بأول</p>
+        <h2 id="b-follow">تابع سند على قنواتها</h2>
+        <p>الخبر لحظة وقوعه على تيليجرام وواتساب ومنصات سند</p>
+      </div>
+      <ul class="follow__list">{''.join(f'<li><a href="{u}" target="_blank" rel="noopener">{glyph(g, 22)}<span>{e(n)}</span>{ico("arrow", "ico follow__go")}</a></li>' for n, u, g in SOCIAL)}</ul>
+    </div>
+  </section>
 </div>'''
     return frame('وكالة سند للأنباء | أخبار فلسطين', body, 'الرئيسية', 'is-home')
 
@@ -392,7 +476,7 @@ def category():
     wire = S[:8]
     feed = ''.join(
         (f'<article class="story story--row">{pic(s, "400")}<h2 class="story__title"><a href="article.html">{e(s["title"])}</a></h2>'
-         f'<p class="story__dek">{e(s["dek"])}</p><time class="time" datetime="{iso(s)}">{when(s)}</time></article>')
+         f'<p class="story__dek">{e(s["dek"])}</p>{meta(s)}</article>')
         if s.get('photo') else story(s, 'text', 'h2', dek=True, kicker=False)
         for s in rest)
     body = f'''<div class="container page">
@@ -430,7 +514,7 @@ def search():
     rows = ''.join(
         f'<article class="story story--row">{pic(s, "400")}<a class="kicker" href="category.html">{e(s["desk"])}</a>'
         f'<h2 class="story__title"><a href="article.html">{mark(s["title"])}</a></h2><p class="story__dek">{mark(s["dek"])}</p>'
-        f'<time class="time" datetime="{iso(s)}">{when(s)}</time></article>' for s in hits[:10] if s.get('photo'))
+        f'{meta(s)}</article>' for s in hits[:10] if s.get('photo'))
     body = f'''<div class="container page">
   <header class="page-head">
     <h1>البحث</h1>

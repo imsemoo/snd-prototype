@@ -443,3 +443,100 @@ main:focus { outline: none; }
 /* The 404's way home. */
 .button { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--s-5); background: var(--ink-900); color: #fff; font-weight: 700; }
 .button:hover { background: var(--snd-navy); }
+
+/* ───────── The line under a story ─────────
+   Who and when, quietly: the agency by its sun, then the time with a clock.
+   Parts are parted by the mark's slant in sky, never by a bullet. */
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); font-size: var(--fs-meta); line-height: 1.5; color: var(--muted); }
+.meta > * { display: inline-flex; align-items: center; gap: 5px; }
+.meta > * + *::before, .stage__meta > * + *::before { content: ""; width: 2px; height: 12px; margin-inline-end: var(--s-1); background: var(--snd-sky); transform: skewX(-24deg); }
+.meta time { font-variant-numeric: tabular-nums; }
+.ico--meta { width: 14px; height: 14px; stroke-width: 2; color: var(--ink-500); }
+.byline { font-weight: 700; color: var(--ink-900); }
+.byline::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--snd-sun); }
+.stage__meta { flex-wrap: wrap; gap: var(--s-1) var(--s-2); }
+.stage__meta > * { display: inline-flex; align-items: center; gap: 5px; }
+.stage__meta time { font-weight: 600; }
+.story .meta { margin-block-start: var(--s-1); }
+
+/* ───────── «قضايا الساعة» ─────────
+   The topics the desk keeps returning to, each with how much it has written. */
+.topics { display: flex; align-items: center; gap: var(--s-5); margin-block: var(--s-5) var(--s-2); padding-block: var(--s-3); border-block: 1px solid var(--line); }
+.topics__label { flex: none; display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-s); font-weight: 800; white-space: nowrap; }
+.topics__label .ico { width: 18px; height: 18px; color: var(--snd-navy); }
+.topics__list { display: flex; gap: var(--s-2); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.topics__list::-webkit-scrollbar { display: none; }
+.topics__list a { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; padding-inline: var(--s-4); background: var(--paper-2); white-space: nowrap; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+.topics__name { font-size: var(--fs-s); font-weight: 700; }
+.topics__count { font-size: var(--fs-label); color: var(--muted); font-variant-numeric: tabular-nums; }
+.topics__list a:hover { background: var(--ink-900); color: #fff; }
+.topics__list a:hover .topics__count { color: var(--snd-sky); }
+
+/* ───────── «الأكثر قراءة» ─────────
+   Five stories, each number cut into the foot of its picture like a page tab. */
+.ranks__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+.ranks__list li { display: grid; align-content: start; gap: var(--s-2); min-width: 0; }
+.ranks__pic { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--paper-2); }
+.ranks__pic img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-calm) var(--ease); }
+.ranks__list li:hover .ranks__pic img { transform: scale(1.04); }
+.ranks__num { position: relative; justify-self: start; margin-block-start: -34px; padding: var(--s-1) var(--s-3) 0; background: var(--paper); font-family: var(--font-display); font-size: 2.25rem; font-weight: 800; line-height: 1; color: var(--snd-navy); font-variant-numeric: tabular-nums; }
+.ranks__list li:first-child .ranks__num { background: var(--snd-sun); color: var(--ink-900); }
+.ranks .story__title { font-size: var(--fs-m); line-height: 1.5; }
+
+/* ───────── «عدسة سند» ─────────
+   The day in pictures: one large frame and four beside it, each captioned on a
+   solid ink strip cut at the mark's angle. */
+.section-head .section-head__ico { width: 20px; height: 20px; color: var(--ink-500); }
+.lens__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, clamp(160px, 14vw, 230px)); gap: var(--s-2); }
+.lens__grid li { min-width: 0; }
+.lens__grid li:first-child { grid-column: span 2; grid-row: span 2; }
+.lens__grid a { position: relative; display: block; height: 100%; overflow: hidden; background: var(--ink-900); }
+.lens__grid img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-calm) var(--ease), opacity var(--t-calm) var(--ease); }
+.lens__grid a:hover img { transform: scale(1.04); opacity: .9; }
+.lens__caption { position: absolute; inset-inline: 0; inset-block-end: 0; display: grid; gap: 2px; padding: var(--s-3) var(--s-4) var(--s-3) var(--s-6); background: var(--ink-900); color: #fff; font-size: var(--fs-s); font-weight: 700; line-height: 1.5; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 100%, 0 100%); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.lens__grid li:first-child .lens__caption { font-size: var(--fs-l); padding-block: var(--s-4); }
+.lens__desk { display: block; font-size: var(--fs-label); font-weight: 700; color: var(--snd-sky); }
+
+/* ───────── «تابع سند» ─────────
+   The one sun-coloured band: the agency's own channels, as large plain targets. */
+.follow { --notch: 56px; margin-block-start: var(--band); background: var(--snd-sun); color: var(--ink-900); clip-path: polygon(0 calc(var(--notch) * 1.035), var(--notch) 0, 100% 0, 100% 100%, 0 100%); }
+.follow__inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--s-6); padding-block: var(--s-7) var(--s-7); }
+.follow__kicker { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-s); font-weight: 700; color: var(--sun-ink); }
+.follow__kicker .ico { width: 18px; height: 18px; }
+.follow h2 { margin-block: var(--s-2); font-size: var(--fs-h1); font-weight: 800; line-height: 1.3; }
+.follow__words > p:last-child { font-size: var(--fs-m); color: var(--ink-800); }
+.follow__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.follow__list a { display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding-inline: var(--s-4); background: var(--ink-900); color: #fff; font-weight: 700; transition: background var(--t-fast) var(--ease); }
+.follow__list a svg:first-child { flex: none; fill: currentColor; }
+.follow__list a:hover { background: var(--snd-navy); }
+.follow__go { margin-inline-start: auto; width: 18px; height: 18px; color: var(--snd-sun); transition: transform var(--t-fast) var(--ease); }
+.follow__list a:hover .follow__go { transform: translateX(-4px); }
+
+@media (max-width: 1100px) {
+  .ranks__list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(240px, 34%); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-block-end: var(--s-3); }
+  .ranks__list li { scroll-snap-align: start; }
+  .follow__inner { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .topics { flex-direction: column; align-items: stretch; gap: var(--s-2); }
+  .ranks__list { grid-auto-columns: 74%; }
+  .lens__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 220px repeat(2, 150px); }
+  .lens__grid li:first-child { grid-column: span 2; grid-row: span 1; }
+  .lens__caption { font-size: var(--fs-meta); padding: var(--s-2) var(--s-3) var(--s-2) var(--s-5); -webkit-line-clamp: 2; }
+  .follow { --notch: 32px; }
+  .follow__inner { padding-block: var(--s-7) var(--s-6); }
+  .follow__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ranks__pic img, .lens__grid img, .follow__go { transition: none; }
+  .ranks__list li:hover .ranks__pic img, .lens__grid a:hover img, .follow__list a:hover .follow__go { transform: none; }
+}
+.home:has(> .follow:last-child) { padding-block-end: 0; }
+.home > .follow { margin-block-start: 0; }
+.home > .topics { margin-block: calc(var(--s-5) - var(--band)) 0; }
+/* The follow band runs straight into the footer: one cut, on the band, not two. */
+body:has(.follow) .site-footer { clip-path: none; }
+/* Topics that do not fit fade out at the end of the line instead of being sliced. */
+.topics__list { mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); }
+.topics__list:hover, .topics__list:focus-within { mask-image: none; }
+.lens__grid li:not(:first-child) .lens__caption { -webkit-line-clamp: 2; }
