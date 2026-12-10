@@ -643,7 +643,7 @@ body:has(.follow) .site-footer { clip-path: none; }
 
 .live-layout { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--s-7); align-items: start; padding-block: var(--s-6) var(--band); }
 .live-layout > * { min-width: 0; }
-.pinned { position: relative; display: grid; gap: var(--s-2); padding: var(--s-5); background: var(--surface); border-inline-start: 4px solid var(--snd-sun); box-shadow: inset 0 -3px 0 var(--snd-sky); }
+.pinned { position: relative; display: grid; gap: var(--s-2); padding: var(--s-5); background: var(--surface); box-shadow: inset 0 -3px 0 var(--snd-sky); /* the mark's sky shadow under the slab */ }
 .pinned__label { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--fs-label); font-weight: 800; color: var(--sun-ink); }
 .pinned h2 { font-size: var(--fs-xl); font-weight: 800; line-height: 1.55; }
 .pinned p:not([class]) { font-family: var(--font-read); font-size: var(--fs-l); line-height: 1.85; color: var(--text-2); }
@@ -674,7 +674,8 @@ body:has(.follow) .site-footer { clip-path: none; }
 .chain__photo, .chain__video { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; margin-block-start: var(--s-2); background: var(--paper-2); }
 .chain__photo { cursor: zoom-in; }
 .chain__photo img, .chain__video img { width: 100%; height: 100%; object-fit: cover; }
-.chain__quote { margin: 0; padding-inline-start: var(--s-4); border-inline-start: 3px solid var(--snd-sky); }
+.chain__quote { position: relative; margin: 0; padding-inline-start: var(--s-6); }
+.chain__quote::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: 6px; width: 16px; height: 30px; background: var(--snd-sky); clip-path: polygon(45% 0, 100% 0, 55% 100%, 0 100%); } /* one bar of the mark opens the testimony */
 .chain__quote p { font-family: var(--font-read); font-size: var(--fs-xl); font-weight: 700; line-height: 1.75; }
 .chain__quote cite { display: block; margin-block-start: var(--s-2); font-size: var(--fs-meta); font-style: normal; color: var(--muted); }
 .chain__figure { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 var(--s-3); }
@@ -716,7 +717,7 @@ body:has(.follow) .site-footer { clip-path: none; }
 /* Steps: each one starts a little further in, the stair of the mark. */
 .steps { display: grid; gap: 2px; width: 100%; }
 .steps li { margin-inline-start: calc(var(--step) * 22px); }
-.steps a { display: grid; gap: 2px; padding: var(--s-3) var(--s-4); background: var(--ink-800); border-inline-start: 3px solid var(--snd-sky); }
+.steps a { display: grid; gap: 2px; padding: var(--s-3) var(--s-4); background: var(--ink-800); box-shadow: inset 0 -2px 0 var(--snd-sky); } /* each step casts the mark's sky shadow */
 .steps a:hover { background: var(--ink-700); }
 .steps time { font-size: var(--fs-label); font-weight: 700; color: var(--ink-300); }
 .steps span { font-weight: 700; line-height: 1.6; }
