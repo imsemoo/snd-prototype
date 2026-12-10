@@ -288,3 +288,132 @@
     }));
   }
 })();
+
+// ══ Feature round 1: night, alerts, the floating slip, listen, the live chain ══
+(() => {
+  const root = document.documentElement;
+
+  // Night: the choice is the reader's and outlives the visit; the head script
+  // applies it before the first paint.
+  document.querySelectorAll('[data-night]').forEach((button) => {
+    const sync = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'night'));
+    sync();
+    button.addEventListener('click', () => {
+      root.classList.add('is-switching');
+      if (root.dataset.theme === 'night') delete root.dataset.theme; else root.dataset.theme = 'night';
+      setTimeout(() => root.classList.remove('is-switching'), 500);
+      try { localStorage.setItem('snd:theme', root.dataset.theme || 'day'); } catch { /* storage off */ }
+      sync();
+    });
+  });
+
+  // Alerts: one dialog, opened from the bell, a live page or a file.
+  const alerts = document.querySelector('[data-alerts]');
+  document.querySelectorAll('[data-alerts-open]').forEach((button) => button.addEventListener('click', () => alerts?.showModal()));
+  alerts?.addEventListener('click', (event) => { if (event.target === alerts) alerts.close(); });
+
+  // The floating slip: breaking news follows a reader who has scrolled past
+  // the slip (or past a screen, on pages without one), until they dismiss it.
+  const float = document.querySelector('[data-float-slip]');
+  if (float) {
+    const key = `snd:float:${float.dataset.floatId}`;
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem(key) === '1'; } catch { /* storage off */ }
+    const slip = document.querySelector('[data-slip]');
+    const toggle = (show) => {
+      if (dismissed) return;
+      if (show) { float.hidden = false; requestAnimationFrame(() => float.classList.remove('is-away')); }
+      else { float.classList.add('is-away'); }
+    };
+    float.classList.add('is-away');
+    if (!dismissed) {
+      if (slip && 'IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => toggle(!entry.isIntersecting && entry.boundingClientRect.top < 0)).observe(slip);
+      } else {
+        let waiting = false;
+        addEventListener('scroll', () => {
+          if (waiting) return;
+          waiting = true;
+          requestAnimationFrame(() => { waiting = false; toggle(scrollY > innerHeight); });
+        }, { passive: true });
+      }
+    }
+    float.querySelector('[data-float-close]').addEventListener('click', () => {
+      dismissed = true;
+      float.hidden = true;
+      try { sessionStorage.setItem(key, '1'); } catch { /* storage off */ }
+    });
+  }
+
+  // Listen: the sun plays, the five bars fill in turn. The prototype runs a
+  // clock; the site drives the same bar from the engine's audio element.
+  const listen = document.querySelector('[data-listen]');
+  if (listen) {
+    const play = listen.querySelector('[data-listen-play]');
+    const speedButton = listen.querySelector('[data-listen-speed]');
+    const bars = [...listen.querySelectorAll('.listen__bars i')];
+    const timeLabel = listen.querySelector('[data-listen-time]');
+    const total = Number(listen.dataset.seconds) || 120;
+    const speeds = [1, 1.25, 1.5, 0.75];
+    let speed = 0, done = 0, timer = null, last = 0;
+    const paint = () => {
+      const share = done / total;
+      bars.forEach((bar, i) => bar.style.setProperty('--fill', Math.min(1, Math.max(0, share * 5 - i)).toFixed(3)));
+      const left = Math.max(0, Math.round(total - done));
+      timeLabel.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    };
+    const tick = (now) => {
+      done = Math.min(total, done + ((now - last) / 1000) * speeds[speed]);
+      last = now;
+      paint();
+      if (done >= total) { stop(); done = 0; return; }
+      timer = requestAnimationFrame(tick);
+    };
+    const stop = () => { cancelAnimationFrame(timer); timer = null; listen.classList.remove('is-playing'); play.setAttribute('aria-pressed', 'false'); play.setAttribute('aria-label', 'استمع للخبر'); };
+    play.addEventListener('click', () => {
+      if (timer) { stop(); return; }
+      listen.classList.add('is-playing');
+      play.setAttribute('aria-pressed', 'true');
+      play.setAttribute('aria-label', 'إيقاف الاستماع');
+      last = performance.now();
+      timer = requestAnimationFrame(tick);
+    });
+    speedButton.addEventListener('click', () => { speed = (speed + 1) % speeds.length; speedButton.textContent = `${speeds[speed]}x`; });
+    // Playing and scrolled past its place: dock it at the foot of the screen.
+    const anchor = document.createElement('div');
+    listen.before(anchor);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        const away = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        listen.classList.toggle('is-docked', away && listen.classList.contains('is-playing'));
+        anchor.style.height = listen.classList.contains('is-docked') ? `${listen.offsetHeight}px` : '';
+      }).observe(anchor);
+    }
+  }
+
+  // The live chain: filters by kind, and new updates wait behind a button so
+  // the text never jumps under the reader's eyes.
+  const chain = document.querySelector('[data-live-chain]');
+  if (chain) {
+    const filters = document.querySelectorAll('[data-live-filter]');
+    filters.forEach((button) => button.addEventListener('click', () => {
+      filters.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      const kind = button.dataset.liveFilter;
+      chain.querySelectorAll('.chain__item').forEach((item) => { item.hidden = kind !== 'all' && item.dataset.kind !== kind; });
+    }));
+    const fresh = document.querySelector('[data-live-new]');
+    const label = document.querySelector('[data-live-new-label]');
+    let waiting = 0;
+    // The prototype pretends the desk publishes every 40 seconds.
+    setInterval(() => {
+      waiting += 1;
+      label.textContent = waiting === 1 ? 'تحديث جديد' : (waiting === 2 ? 'تحديثان جديدان' : `${waiting} تحديثات جديدة`);
+      fresh.hidden = false;
+    }, 40000);
+    fresh.addEventListener('click', () => {
+      waiting = 0;
+      fresh.hidden = true;
+      chain.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
+})();

@@ -27,6 +27,7 @@
   --sun-ink: #7A5200;
 
   --text: var(--ink-900);
+  --text-2: #3E476E;              /* deks and reading text a step under the headline */
   --muted: #555F86;               /* 5.6:1 on paper */
   --line: #D9D4C7;                /* hairline: visible on paper, never white */
   --line-strong: var(--ink-900);
@@ -126,7 +127,7 @@ a:hover > .picture img, .story:hover .picture img { transform: scale(1.03); }
 .story > .picture { margin-block-end: var(--s-1); }
 
 .story--lead .story__title { font-size: var(--fs-lead); font-weight: 800; line-height: 1.4; }
-.story--lead .story__dek { font-size: var(--fs-l); color: #3E476E; -webkit-line-clamp: 3; }
+.story--lead .story__dek { font-size: var(--fs-l); color: var(--text-2); -webkit-line-clamp: 3; }
 .story--big .story__title { font-size: var(--fs-xl); }
 .story--mid .story__title { font-size: var(--fs-l); }
 .story--small .story__title { font-size: var(--fs-m); }
@@ -236,7 +237,7 @@ mark { background: rgb(253 185 19 / .4); color: inherit; padding-inline: 2px; }
 .article { padding-block: var(--s-6) var(--s-7); }
 .article__head { display: grid; gap: var(--s-4); padding-block-end: var(--s-5); }
 .article__head h1 { font-size: var(--fs-h1); font-weight: 800; line-height: 1.4; text-wrap: balance; }
-.article__dek { font-size: var(--fs-l); line-height: 1.7; color: #3E476E; font-weight: 400; max-width: 46em; }
+.article__dek { font-size: var(--fs-l); line-height: 1.7; color: var(--text-2); font-weight: 400; max-width: 46em; }
 
 /* «السند»: where, who, who spoke, when — the agency's signature line. */
 .sanad { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: var(--s-6); padding-block: var(--s-4); border-block: 1px solid var(--line); }

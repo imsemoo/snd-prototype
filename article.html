@@ -7,10 +7,10 @@
 <meta name="theme-color" content="#0C1330">
 <link rel="icon" href="img/snd-favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/NotoKufiArabic-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=29">
-<link rel="stylesheet" href="css/signature.css?v=29">
+<link rel="stylesheet" href="css/site.css?v=32">
+<link rel="stylesheet" href="css/signature.css?v=32">
 <link rel="stylesheet" href="vendor/photoswipe-5.4.4/photoswipe.css">
-<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('snd:nav')){sessionStorage.removeItem('snd:nav');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('snd:theme')==='night')document.documentElement.dataset.theme='night'}catch(e){}try{if(sessionStorage.getItem('snd:nav')){sessionStorage.removeItem('snd:nav');document.documentElement.classList.add('is-arriving')}}catch(e){}</script>
 </head>
 <body class="is-article">
 <div class="page-loader" aria-hidden="true"><svg class="page-loader__mark" viewBox="0 0 609.5 163.5"><path class="lnk" d="M149.14 113.00L163.41 126.50L127.15 163.50L114.84 148.00Z M250.64 113.00L261.91 126.50L225.65 163.50L216.34 148.00Z M349.14 113.00L360.41 126.50L324.15 163.50L314.84 148.00Z M447.64 113.00L458.91 126.50L422.65 163.50L413.34 148.00Z"/><path class="bar" style="--i:0" d="M157.33 47.50L213.33 47.50L105.25 157.79Q99.65 163.50 91.65 163.50L0.00 163.50C1.00 141.00 34.00 117.00 70.00 117.00Q74.22 117.00 77.72 113.43L131.83 58.21Q142.33 47.50 157.33 47.50Z"/><path class="bar" style="--i:1" d="M218.89 69.89A54.50 54.50 0 0 0 264.20 99.16L206.75 157.79Q201.15 163.50 193.15 163.50L127.15 163.50Z"/><path class="bar" style="--i:2" d="M354.33 47.50L413.33 47.50L305.25 157.79Q299.65 163.50 291.65 163.50L225.65 163.50L328.83 58.21Q339.33 47.50 354.33 47.50Z"/><path class="bar" style="--i:3" d="M452.83 47.50L511.83 47.50L403.75 157.79Q398.15 163.50 390.15 163.50L324.15 163.50L427.33 58.21Q437.83 47.50 452.83 47.50Z"/><path class="bar" style="--i:4" d="M551.33 47.50L610.33 47.50L502.25 157.79Q496.65 163.50 488.65 163.50L422.65 163.50L525.83 58.21Q536.33 47.50 551.33 47.50Z"/><circle class="sun" cx="267.25" cy="44.75" r="44.5"/></svg><i class="page-loader__progress"></i></div>
@@ -38,7 +38,7 @@
     <div class="masthead__tools">
       <time class="masthead__date" datetime="2026-12-09"><b>الأربعاء</b> 9 ديسمبر 2026</time>
       <a class="icon-button" href="search.html" aria-label="البحث" aria-controls="site-search" aria-expanded="false" data-search-open><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></a>
-      <button class="icon-button" type="button" aria-label="القائمة" aria-haspopup="dialog" data-menu-open><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <button class="icon-button" type="button" aria-label="التنبيهات" data-alerts-open><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></button><button class="icon-button night-switch" type="button" aria-pressed="false" aria-label="الوضع الليلي" data-night><svg class="night-switch__art" viewBox="0 0 24 24" aria-hidden="true"><circle class="night-switch__sun" cx="12" cy="12" r="5"/><path class="night-switch__ground" d="M3 18.5h18"/></svg></button><button class="icon-button" type="button" aria-label="القائمة" aria-haspopup="dialog" data-menu-open><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
     </div>
     <form class="masthead__search" id="site-search" action="search.html" role="search" hidden data-search>
       <label for="site-q">ابحث في سند</label>
@@ -60,7 +60,7 @@
 <li><a href="category.html">عالمي</a><ul><li><a href="category.html">عربي</a></li><li><a href="category.html">دولي</a></li></ul></li>
 <li><a href="category.html">اقتصاد</a></li>
 <li><a href="category.html">رياضة</a><ul><li><a href="category.html">رياضة محلي</a></li><li><a href="category.html">رياضة عربي</a></li><li><a href="category.html">رياضة دولي</a></li></ul></li>
-<li><a href="category.html">منوعات</a></li></ul></nav>
+<li><a href="category.html">منوعات</a></li><li><a href="watch.html">شاهد</a></li><li><a href="file.html">ملفات سند</a></li></ul></nav>
   <ul class="social-links menu-panel__social"><li><a href="https://t.me/sndnewsa" target="_blank" rel="noopener" aria-label="تيليجرام"><svg viewBox="0 0 496 512" width="15" height="15" aria-hidden="true"><path d="M248 8Q179 9 123 42Q67 75 34 131Q1 187 0 256Q1 325 34 381Q67 437 123 470Q179 503 248 504Q317 503 373 470Q429 437 462 381Q495 325 496 256Q495 187 462 131Q429 75 373 42Q317 9 248 8ZM363 177Q361 197 356 231Q351 264 345 298Q339 332 335 355Q329 381 318 380Q302 380 287 368Q283 365 279 362Q262 351 250 342Q238 334 223 325Q208 314 211 307Q213 299 223 291Q226 288 229 285Q230 283 240 275Q256 260 275 241Q295 223 297 218Q298 217 296 214Q293 212 291 213Q287 214 186 283Q171 293 159 292Q152 292 141 289Q130 287 121 283Q118 282 115 282Q94 277 94 267Q95 260 112 253Q221 206 257 191Q307 170 325 164Q344 157 349 157Q354 157 359 160Q362 163 363 167Q363 172 363 177Z"/></svg></a></li><li><a href="https://chat.whatsapp.com/H2BHpismyHD0HsbTCf0JDI" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 448 512" width="15" height="15" aria-hidden="true"><path d="M381 97Q315 33 224 32Q162 33 112 62Q62 92 32 142Q3 192 2 254Q2 314 31 365L0 480L118 449Q167 476 224 476Q286 475 336 446Q387 416 417 366Q447 316 448 254Q448 209 430 169Q413 129 381 97ZM224 439Q173 438 130 413L123 409L53 427L72 359L68 352Q40 307 39 254Q41 176 94 124Q146 71 224 70Q300 70 354 124Q409 178 411 254Q408 332 355 385Q302 437 224 439ZM325 301Q320 298 306 291Q292 285 287 283Q280 278 275 285Q271 290 266 297Q260 304 257 307Q253 313 245 308Q221 297 203 283Q185 269 170 242Q166 236 173 230Q178 226 186 212Q188 207 185 202Q184 201 181 192Q178 184 174 174Q170 166 168 161Q162 149 157 152Q156 152 156 152Q151 152 145 152Q139 151 130 158Q130 159 129 160Q124 164 118 175Q112 186 111 205Q112 225 121 242Q130 258 133 262Q133 262 134 262Q134 263 135 264Q140 273 165 300Q189 327 228 346Q254 357 268 360Q283 362 295 360Q304 358 316 351Q328 344 332 334Q339 312 336 307Q334 304 328 302Q326 301 325 301Z"/></svg></a></li><li><a href="https://www.facebook.com/profile.php?id=61558526198818" target="_blank" rel="noopener" aria-label="فيسبوك"><svg viewBox="0 0 512 512" width="15" height="15" aria-hidden="true"><path d="M512 256Q511 184 477 127Q443 69 385 35Q328 1 256 0Q184 1 127 35Q69 69 35 127Q1 184 0 256Q2 348 55 415Q109 482 194 505V334H141V256H194V222Q193 93 319 95Q332 95 349 97Q365 99 375 101V172Q365 171 345 171Q314 171 300 184Q287 198 287 228V256H371L356 334H287V510Q384 496 447 426Q510 356 512 256Z"/></svg></a></li><li><a href="https://x.com/Snd_pal" target="_blank" rel="noopener" aria-label="إكس"><svg viewBox="0 0 512 512" width="15" height="15" aria-hidden="true"><path d="M389 48H460H389H460L306 224L487 464H345L234 319L107 464H36L201 276L27 48H172L273 181L389 48ZM364 422H404H364H404L151 88H109L364 422Z"/></svg></a></li><li><a href="https://instagram.com/sndnewsa" target="_blank" rel="noopener" aria-label="إنستغرام"><svg viewBox="0 0 448 512" width="15" height="15" aria-hidden="true"><path d="M224 141Q175 142 143 175Q110 207 109 256Q110 305 143 337Q175 370 224 371Q273 370 305 337Q338 305 339 256Q338 207 305 175Q273 142 224 141ZM224 331Q192 330 171 309Q150 288 149 256Q150 224 171 203Q192 182 224 181Q256 182 277 203Q298 224 299 256Q298 288 277 309Q256 330 224 331ZM371 136Q368 161 344 163Q319 161 317 136Q317 125 325 117Q332 110 344 110Q355 110 363 117Q370 125 371 136ZM447 164Q447 109 410 70Q371 33 317 33Q297 32 260 32Q224 32 188 32Q151 32 132 33Q78 33 38 70Q1 109 2 163Q0 183 0 220Q0 256 0 292Q0 328 2 348Q1 403 38 442Q77 479 132 478Q151 479 188 480Q224 480 260 480Q297 479 317 478Q371 479 410 442Q447 403 447 348Q448 328 448 292Q448 256 448 220Q448 183 447 163ZM399 388Q386 418 356 431Q336 438 302 439Q268 440 240 440Q231 440 224 440Q217 440 208 440Q180 440 146 439Q113 438 92 431Q62 418 49 388Q42 367 41 334Q40 300 40 272Q40 263 40 256Q40 249 40 240Q40 212 41 178Q42 144 49 124Q62 94 92 81Q113 74 146 73Q180 71 208 72Q217 72 224 72Q231 72 240 72Q268 72 302 73Q336 74 356 81Q386 94 399 124Q406 144 407 178Q409 212 408 240Q408 249 408 256Q408 263 408 272Q409 300 407 334Q406 368 399 388Z"/></svg></a></li><li><a href="https://www.youtube.com/@snadps" target="_blank" rel="noopener" aria-label="يوتيوب"><svg viewBox="0 0 576 512" width="15" height="15" aria-hidden="true"><path d="M550 124Q538 87 501 75Q477 70 427 67Q377 65 334 64Q291 64 288 64Q285 64 242 64Q199 65 149 67Q99 70 75 75Q38 87 26 124Q21 147 18 177Q16 208 15 232Q15 255 15 256Q15 258 15 281Q16 305 18 335Q21 366 26 389Q38 426 75 437Q99 442 149 445Q199 447 242 448Q285 448 288 448Q288 448 288 448Q291 448 334 448Q377 447 427 445Q477 442 501 437Q538 426 550 389Q555 366 558 335Q560 305 561 281Q561 258 561 256Q561 255 561 232Q560 208 558 177Q555 147 550 124ZM232 338V175V338V175L375 256L232 338Z"/></svg></a></li></ul>
 </dialog>
 <main id="main" tabindex="-1">
@@ -78,6 +78,7 @@
           <div><dt>تحدث إلى سند</dt><dd>4 مصادر</dd></div>
           <div><dt>نشر</dt><dd class="num"><time datetime="2026-12-09T11:50:00+02:00">9 ديسمبر 2026 الساعة 11:50</time></dd></div>
         </dl>
+        <div class="listen" data-listen data-seconds="240"><button class="listen__play" type="button" aria-label="استمع للخبر" aria-pressed="false" data-listen-play><svg class="listen__icon-play" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg><svg class="listen__icon-pause" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0h4v14H0zM8 0h4v14H8z"/></svg></button><div class="listen__words"><b>استمع للخبر</b><span class="num" data-listen-time>4 دقائق</span></div><span class="listen__bars" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></span><button class="listen__speed" type="button" data-listen-speed aria-label="سرعة القراءة">1x</button></div>
         <div class="tools" aria-label="أدوات الخبر">
           <button class="tool" type="button" data-text-size><svg class="ico" aria-hidden="true"><use href="#i-text"/></svg>حجم الخط</button>
           <button class="tool" type="button" data-copy-url><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span data-label>رابط مختصر</span></button>
@@ -100,6 +101,26 @@
   <div class="container"><header class="section-head"><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M2 14 L8 0 H12 L6 14Z M9 14 L15 0 H19 L13 14Z M16 14 L22 0 H26 L20 14Z" fill="currentColor"/></svg><h2 id="rel">المزيد من تقارير خاصة</h2><a class="section-head__more" href="category.html">المزيد</a></header><div class="related__grid"><article class="story story--mid "><a class="picture " href="article.html" tabindex="-1" aria-hidden="true"><img src="img/news/172543-400.jpg" srcset="img/news/172543-400.jpg 400w, img/news/172543-800.jpg 800w" sizes="(max-width: 720px) 100vw, 50vw" alt="" width="800" height="450" loading="lazy"></a><h3 class="story__title"><a href="article.html">أمطار الشتاء تحول خيام غزة إلى برك من الطين والماء</a></h3><p class="meta"><time datetime="2026-12-08T15:43:00+02:00"><svg class="ico ico--meta" aria-hidden="true"><use href="#i-clock"/></svg>8 ديسمبر</time></p></article><article class="story story--mid "><a class="picture " href="article.html" tabindex="-1" aria-hidden="true"><img src="img/news/172541-400.jpg" srcset="img/news/172541-400.jpg 400w, img/news/172541-800.jpg 800w" sizes="(max-width: 720px) 100vw, 50vw" alt="" width="800" height="450" loading="lazy"></a><h3 class="story__title"><a href="article.html">ذا إنترسبت القوة الدولية في غزة امتداد للاحتلال</a></h3><p class="meta"><time datetime="2026-12-08T15:41:00+02:00"><svg class="ico ico--meta" aria-hidden="true"><use href="#i-clock"/></svg>8 ديسمبر</time></p></article><article class="story story--mid "><a class="picture " href="article.html" tabindex="-1" aria-hidden="true"><img src="img/news/172510-400.jpg" srcset="img/news/172510-400.jpg 400w, img/news/172510-800.jpg 800w" sizes="(max-width: 720px) 100vw, 50vw" alt="" width="800" height="450" loading="lazy"></a><h3 class="story__title"><a href="article.html">أهازيج الشتاء في غزة رحلة الفرح القديم من الدفء إلى الغرق</a></h3><p class="meta"><time datetime="2026-12-08T10:40:00+02:00"><svg class="ico ico--meta" aria-hidden="true"><use href="#i-clock"/></svg>8 ديسمبر</time></p></article></div></div>
 </section>
 </main>
+<aside class="float-slip" aria-label="عاجل" hidden data-float-slip data-float-id="172588">
+  <span class="tag tag--breaking">عاجل</span>
+  <a href="article.html" data-float-text>الكنيست يلغي أول قوانين إضعاف القضاء</a>
+  <button class="icon-button" type="button" aria-label="إخفاء العاجل" data-float-close><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+</aside>
+<dialog class="alerts" aria-labelledby="alerts-title" data-alerts>
+  <form method="dialog" class="alerts__body">
+    <header class="alerts__head"><h2 id="alerts-title">تنبيهات سند</h2><button class="icon-button" value="cancel" aria-label="إغلاق"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <p class="alerts__dek">يصلك الخبر على جهازك لحظة نشره حتى والموقع مغلق</p>
+    <fieldset class="alerts__topics"><legend>ماذا تريد أن يصلك</legend>
+      <label><input type="checkbox" checked disabled><span>العاجل</span><small>دائما</small></label>
+      <label><input type="checkbox" checked><span>غزة</span></label>
+      <label><input type="checkbox"><span>الضفة</span></label>
+      <label><input type="checkbox"><span>القدس</span></label>
+      <label><input type="checkbox"><span>التغطيات المباشرة</span></label>
+    </fieldset>
+    <button class="button button--sun alerts__go" value="ok"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg>فعل التنبيهات</button>
+    <p class="alerts__note">يمكنك إيقافها في أي وقت من إعدادات المتصفح</p>
+  </form>
+</dialog>
 
 <a class="to-top" href="#main" aria-label="العودة إلى الأعلى" data-to-top><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></a>
 <footer class="site-footer">
@@ -117,7 +138,7 @@
     <div class="site-footer__bottom"><span>جميع الحقوق محفوظة © 2026 وكالة سند للأنباء</span><span>المقر الرئيسي المملكة المتحدة لندن</span></div>
   </div>
 </footer>
-<script src="js/site.js?v=29" defer></script>
-<script type="module" src="js/media.js?v=29"></script>
+<script src="js/site.js?v=32" defer></script>
+<script type="module" src="js/media.js?v=32"></script>
 </body>
 </html>
